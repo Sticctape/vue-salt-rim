@@ -1,36 +1,36 @@
 <template>
-    <div class="ingredient__image" :style="{ 'background-color': backgroundColor }">
-        <img :src="mainIngredientImageUrl" alt="Image of an ingredient">
+    <div class="ingredient__image" :class="`ingredient__image--${size}`" :style="{ 'background-color': backgroundColor }">
+        <img :src="mainIngredientImageUrl" alt="Image of an ingredient" />
     </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useIngredientBg } from '@/composables/ingredientBg';
+import { computed } from "vue";
+import { useIngredientBg } from "@/composables/ingredientBg";
 
-const {
-    imageUrl = null,
-    color = null,
-} = defineProps<{
-    imageUrl: string|null;
-    color?: string|null;
-}>()
+type IngredientImageSize = "default" | "small";
+
+const { imageUrl = null, color = null, size = "default" } = defineProps<{
+    imageUrl: string | null;
+    color?: string | null;
+    size?: IngredientImageSize;
+}>();
 
 const backgroundColor = computed(() => {
     if (!color) {
-        return useIngredientBg('#fff')
+        return useIngredientBg("#fff");
     }
 
-    return useIngredientBg(color)
-})
+    return useIngredientBg(color);
+});
 
 const mainIngredientImageUrl = computed(() => {
     if (imageUrl) {
-        return imageUrl
+        return imageUrl;
     }
 
-    return '/no-ingredient.png'
-})
+    return "/no-ingredient.png";
+});
 </script>
 <style scoped>
 .ingredient__image {
@@ -45,23 +45,11 @@ const mainIngredientImageUrl = computed(() => {
     background-color: #fff;
 }
 
-@media (max-width: 450px) {
-    .ingredient__image {
-        width: 60px;
-        height: 60px;
-    }
-}
-
-.ingredient__image.ingredient__image--small {
-    width: 50px;
-    height: 50px;
-}
-
 .ingredient__image img {
     height: 100px;
     position: absolute;
     top: 10px;
-    transition: top ease-in-out .2s;
+    transition: top ease-in-out 0.2s;
 }
 
 .ingredient__image.ingredient__image--small {

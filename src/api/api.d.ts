@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Authenticate user
-         * @description Authenticate user and get auth token
+         * @description Authenticate user and get bearer token. Depending on server settings user might also require verified email.
          */
         post: operations["authenticate"];
         delete?: never;
@@ -35,7 +35,7 @@ export interface paths {
         put?: never;
         /**
          * Logout
-         * @description Logout currently authenticated user
+         * @description Logout currently authenticated user. This will delete and disable bearer token.
          */
         post: operations["logout"];
         delete?: never;
@@ -55,7 +55,7 @@ export interface paths {
         put?: never;
         /**
          * Register
-         * @description Register a new user
+         * @description Register a new user account. If server has disabled registrations this will return 404 not found.
          */
         post: operations["register"];
         delete?: never;
@@ -75,7 +75,7 @@ export interface paths {
         put?: never;
         /**
          * Request password reset
-         * @description Request a new password reset link
+         * @description Send a new password reset link to users email address.
          */
         post: operations["passwordForgot"];
         delete?: never;
@@ -95,7 +95,7 @@ export interface paths {
         put?: never;
         /**
          * Reset password
-         * @description Reset user password
+         * @description Reset user password with data from password reset request.
          */
         post: operations["passwordReset"];
         delete?: never;
@@ -113,7 +113,7 @@ export interface paths {
         };
         /**
          * Confirm account
-         * @description Confirm user account, if applicable
+         * @description Verify user email. This will return 404 if email verifications is disabled.
          */
         get: operations["confirmAccount"];
         put?: never;
@@ -133,13 +133,13 @@ export interface paths {
         };
         /**
          * List bars
-         * @description Show a list of bars user has access to. Includes bars that user has made and bars he is a member of.
+         * @description Show a list of bars current authenticated user has access to. Includes bars he is a member of.
          */
         get: operations["listBars"];
         put?: never;
         /**
          * Create bar
-         * @description Create a new bar
+         * @description Create a new bar with optional default data included. Assigns current authenticated user as a member with admin role.
          */
         post: operations["saveBar"];
         delete?: never;
@@ -157,20 +157,40 @@ export interface paths {
         };
         /**
          * Show bar
-         * @description Show information about a specific bar
+         * @description Show information about a specific bar.
          */
         get: operations["showBar"];
         /**
          * Update bar
-         * @description Update a specific bar
+         * @description Update a specific bar.
          */
         put: operations["updateBar"];
         post?: never;
         /**
          * Delete bar
-         * @description Delete a specific bar
+         * @description Delete a specific bar.
          */
         delete: operations["deleteBar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bars/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List bar members
+         * @description Show a minimal list of bar members (id and name only). Accessible to any member of the bar.
+         */
+        get: operations["listBarMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -187,54 +207,10 @@ export interface paths {
         put?: never;
         /**
          * Join a bar
-         * @description Join a bar via invite code
+         * @description Join a bar as a guest role via invite code. Target bar must be active and have invite code enabled.
          */
         post: operations["joinBar"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/bars/{id}/memberships": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List members
-         * @description List all bar members
-         */
-        get: operations["listBarMembership"];
-        put?: never;
-        post?: never;
-        /**
-         * Leave a bar
-         * @description Deletes a user's membership to a bar
-         */
-        delete: operations["leaveBar"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/bars/{id}/memberships/{userId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Remove member
-         * @description Removes a specific user's membership from a bar
-         */
-        delete: operations["removeBarMembership"];
         options?: never;
         head?: never;
         patch?: never;
@@ -251,7 +227,7 @@ export interface paths {
         put?: never;
         /**
          * Transfer ownership
-         * @description Transfer a bar to another user.
+         * @description Transfer a bar to another user. Gives another use complete access of a bar. Only bar owners can start bar transfer.
          */
         post: operations["transferBarOwnership"];
         delete?: never;
@@ -311,9 +287,129 @@ export interface paths {
         put?: never;
         /**
          * Sync recipes
-         * @description Triggers synchronization of recipes from the default datapack. Matches data by name, does not overwrite your existing recipes or ingredients.
+         * @description Triggers synchronization from the default datapack. Adds missing cocktails and ingredients, fills only catalog-provided null scalar fields on name-matched existing resources, and preserves existing values and relationships.
          */
         post: operations["syncBarDatapack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bars/{id}/inventory/ingredients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List bar inventory ingredients
+         * @description Ingredients that bar has in it's inventory
+         */
+        get: operations["listBarInventoryIngredients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bars/{id}/inventory/ingredients/batch-store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save bar ingredients
+         * @description Save multiple ingredients to bar inventory
+         */
+        post: operations["batchStoreBarInventoryIngredients"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bars/{id}/inventory/ingredients/batch-delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete bar ingredients
+         * @description Delete multiple ingredients from bar inventory
+         */
+        post: operations["batchDeleteBarInventoryIngredients"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bars/{id}/inventory/cocktails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List bar inventory cocktails
+         * @description Cocktails that the bar can make with ingredients in stock
+         */
+        get: operations["listBarInventoryCocktails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bars/{id}/inventory/ingredients/recommend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recommend bar ingredients
+         * @description Shows a list of ingredients that will increase total bar shelf cocktails when added to bar shef
+         */
+        get: operations["recommendBarIngredients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bars/{id}/inventory/ingredients/{idOrSlug}/extra": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Extra cocktails
+         * @description Show a list of extra cocktails you can make if you add given ingredient to bar inventory
+         */
+        get: operations["extraIngredients"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -702,29 +798,9 @@ export interface paths {
         get?: never;
         /**
          * Sync cocktails in a collection
-         * @description Used to updated/add/delete cocktails in a collection. To delete all cocktails pass an empty array.
+         * @description Used to add and remove cocktails in a collection. To delete all cocktails pass an empty array.
          */
         put: operations["syncCocktailsInCollection"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/explore/cocktails/{public_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Show cocktail
-         * @description Show details from a cocktail using a public id
-         */
-        get: operations["showPublicCocktail"];
-        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -811,9 +887,29 @@ export interface paths {
         put?: never;
         /**
          * Complete ingredient
-         * @description Suggested ingredient information based on it's name, generated by an LLM.
+         * @description Suggested ingredient information based on its name, generated by an LLM.
          */
         post: operations["completeIngredient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/generate/ingredient-taste-descriptors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ingredient taste descriptors
+         * @description Suggested taste descriptors for an ingredient, classified by an LLM against the known taste descriptors. Returns the most fitting descriptors, most fitting first.
+         */
+        post: operations["completeIngredientTasteDescriptors"];
         delete?: never;
         options?: never;
         head?: never;
@@ -854,6 +950,66 @@ export interface paths {
          * @description Generate a parseable json recipe structure from raw text.
          */
         post: operations["cocktailRecipeFromText"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/generate/cocktail-image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cocktail image
+         * @description Generate a cocktail image using an image model and attach it to the cocktail.
+         */
+        post: operations["generateCocktailImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/generate/ingredient-image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ingredient image
+         * @description Generate an ingredient image using an image model and attach it to the ingredient. Bottled ingredients are rendered in a consistent bottle design; the image has a transparent background.
+         */
+        post: operations["generateIngredientImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/generate/shelf-from-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Identify shelf photo
+         * @description Identify bottles on an uploaded shelf photo using an AI vision model and mark the matching bar ingredients as in stock. Bottle names that match no bar ingredient are reported in the response and are not stocked. No ingredients are created by this endpoint.
+         */
+        post: operations["identifyShelfFromPhoto"];
         delete?: never;
         options?: never;
         head?: never;
@@ -912,30 +1068,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/images": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List images
-         * @description List all images uploaded by the authenticated user
-         */
-        get: operations["listImages"];
-        put?: never;
-        /**
-         * Upload image
-         * @description Used to upload multiple images at once. Uploaded images via this endpoint will not be attached to any resource. Images are converted to WebP format with 85% quality of the original image.
-         */
-        post: operations["uploadImage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/images/{id}": {
         parameters: {
             query?: never;
@@ -949,16 +1081,32 @@ export interface paths {
          */
         get: operations["showImage"];
         put?: never;
-        /**
-         * Update image
-         * @description Update a specific image
-         */
-        post: operations["updateImage"];
+        post?: never;
         /**
          * Delete image
          * @description Delete a specific image
          */
         delete: operations["deleteImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload image
+         * @description Used to upload multiple images at once. Uploaded images via this endpoint will not be attached to any resource. Images are converted to WebP format with 85% quality of the original image.
+         */
+        post: operations["uploadImage"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -995,7 +1143,7 @@ export interface paths {
         put?: never;
         /**
          * Import recipe
-         * @description Import a recipe from a JSON structure that follows Bar Assistant recipe JSON schema. Supported schemas include [Draft 2](https://barassistant.app/cocktail-02.schema.json) and [Draft 1](https://barassistant.app/cocktail-01.schema.json).
+         * @description Import a recipe from a JSON structure that follows Bar Assistant recipe JSON schema v4: https://barassistant.app/cocktail-04.schema.json
          */
         post: operations["importCocktail"];
         delete?: never;
@@ -1096,26 +1244,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/ingredients/{id}/extra": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Extra cocktails
-         * @description Show a list of extra cocktails you can make if you add given ingredient to your shelf
-         */
-        get: operations["extraIngredients"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/ingredients/{id}/cocktails": {
         parameters: {
             query?: never;
@@ -1156,6 +1284,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ingredients/{idOrSlug}/similar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show similar ingredients
+         * @description Shows a ranked list of ingredients similar to the given one. Similarity is scored from taste descriptors, ingredient family (parent), distillery, origin, strength and substitution links in cocktail recipes. Returns up to 5 ingredients by default.
+         */
+        get: operations["showSimilarIngredients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ingredients/{id}/tree": {
         parameters: {
             query?: never;
@@ -1168,6 +1316,298 @@ export interface paths {
          * @description Show a ingredient hierarchy as a tree
          */
         get: operations["showIngredientTree"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ingredients/{id}/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rate ingredient
+         * @description Rate a single ingredient
+         */
+        post: operations["rateIngredient"];
+        /**
+         * Delete ingredient rating
+         * @description Delete current user ingredient rating
+         */
+        delete: operations["deleteIngredientRating"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ingredients/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List ingredient reviews
+         * @description List reviews for a single ingredient
+         */
+        get: operations["listIngredientReviews"];
+        put?: never;
+        /**
+         * Create ingredient review
+         * @description Create a review for a single ingredient
+         */
+        post: operations["saveIngredientReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ingredients/{id}/reviews/{reviewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update ingredient review
+         * @description Update a review for a single ingredient
+         */
+        put: operations["updateIngredientReview"];
+        post?: never;
+        /**
+         * Delete ingredient review
+         * @description Delete a review for a single ingredient
+         */
+        delete: operations["deleteIngredientReview"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List members
+         * @description Show a list of all members in the bar. This endpoint is only accessible for bar admins.
+         */
+        get: operations["listMembers"];
+        put?: never;
+        /**
+         * Create member
+         * @description Create a new member
+         */
+        post: operations["saveMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show member
+         * @description Show member information
+         */
+        get: operations["showMember"];
+        /**
+         * Update member
+         * @description Update a single member
+         */
+        put: operations["updateMember"];
+        post?: never;
+        /**
+         * Remove member
+         * @description Removes a specific user's membership from a bar
+         */
+        delete: operations["removeMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members/{id}/inventories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List member inventories
+         * @description List all inventories owned by the current member
+         */
+        get: operations["listMemberInventories"];
+        put?: never;
+        /**
+         * Create member inventory
+         * @description Create a new inventory for the current member
+         */
+        post: operations["createMemberInventory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members/{id}/inventories/{inventoryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete member inventory
+         * @description Delete a member inventory
+         */
+        delete: operations["deleteMemberInventory"];
+        options?: never;
+        head?: never;
+        /**
+         * Update member inventory
+         * @description Rename a member inventory
+         */
+        patch: operations["updateMemberInventory"];
+        trace?: never;
+    };
+    "/members/{id}/inventories/{inventoryId}/ingredients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List member inventory ingredients
+         * @description List ingredients stored in a member inventory
+         */
+        get: operations["listMemberInventoryIngredients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members/{id}/inventories/{inventoryId}/ingredients/batch-store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save member inventory ingredients
+         * @description Save multiple ingredients to a member inventory
+         */
+        post: operations["batchStoreMemberInventoryIngredients"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members/{id}/inventories/{inventoryId}/ingredients/batch-delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete member inventory ingredients
+         * @description Delete multiple ingredients from a member inventory
+         */
+        post: operations["batchDeleteMemberInventoryIngredients"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members/{id}/inventories/{inventoryId}/cocktails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List member inventory cocktails
+         * @description List cocktails makeable from a member inventory
+         */
+        get: operations["listMemberInventoryCocktails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members/{id}/inventories/{inventoryId}/recommend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recommend member inventory ingredients
+         * @description Recommend ingredients for a member inventory
+         */
+        get: operations["recommendMemberInventoryIngredients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members/{id}/cocktail-favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List favorites
+         * @description Show a list of cocktails user has favorited
+         */
+        get: operations["listUserFavoriteCocktails"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1194,26 +1634,6 @@ export interface paths {
          * @description Update bar menu
          */
         post: operations["updateMenu"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/explore/menus/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Show public menu
-         * @description Show a public bar menu details
-         */
-        get: operations["publicMenu"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1402,6 +1822,30 @@ export interface paths {
          * @description Update user profile
          */
         post: operations["updateProfile"];
+        /**
+         * Delete profile
+         * @description Delete your profile and account
+         */
+        delete: operations["deleteProfile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change password
+         * @description Change user password
+         */
+        post: operations["changePassword"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1428,7 +1872,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/public/{slugOrId}": {
+    "/public/bars/{slugOrId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1448,7 +1892,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/public/{slugOrId}/cocktails": {
+    "/public/bars/{slugOrId}/cocktails": {
         parameters: {
             query?: never;
             header?: never;
@@ -1468,7 +1912,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/public/{slugOrId}/cocktails/{cocktailSlug}": {
+    "/public/bars/{slugOrId}/cocktails/{cocktailSlug}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1488,7 +1932,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/public/{slugOrId}/menu": {
+    "/public/links/cocktails/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show public cocktail
+         * @description Show public information about cocktail via it's public ID.
+         */
+        get: operations["showPublicCocktail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/bars/{slugOrId}/menu": {
         parameters: {
             query?: never;
             header?: never;
@@ -1552,6 +2016,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cocktails/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List cocktail reviews
+         * @description List reviews for a single cocktail
+         */
+        get: operations["listCocktailReviews"];
+        put?: never;
+        /**
+         * Create cocktail review
+         * @description Create a review for a single cocktail
+         */
+        post: operations["saveCocktailReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cocktails/{id}/reviews/{reviewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete cocktail review
+         * @description Delete a review for a single cocktail
+         */
+        delete: operations["deleteCocktailReview"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/sso/{provider}/redirect": {
         parameters: {
             query?: never;
@@ -1561,7 +2069,7 @@ export interface paths {
         };
         /**
          * SSO redirect
-         * @description Redirect to SSO authentication
+         * @description Redirect to SSO authentication.
          */
         get: operations["ssoRedirect"];
         put?: never;
@@ -1581,7 +2089,7 @@ export interface paths {
         };
         /**
          * SSO callback
-         * @description Callback for SSO login
+         * @description Callback for SSO login.
          */
         get: operations["ssoCallback"];
         put?: never;
@@ -1601,7 +2109,7 @@ export interface paths {
         };
         /**
          * SSO providers
-         * @description Configured SSO providers
+         * @description List of server supported and configured SSO providers.
          */
         get: operations["ssoProviders"];
         put?: never;
@@ -1632,227 +2140,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/users/{id}/ingredients": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List user ingredients
-         * @description Ingredients that user saved to their shelf
-         */
-        get: operations["listUserIngredients"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/{id}/cocktails": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List shelf cocktails
-         * @description Cocktails that the user can make with ingredients on their shelf
-         */
-        get: operations["listUserShelfCocktails"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/{id}/cocktails/favorites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List favorites
-         * @description Show a list of cocktails user has favorited
-         */
-        get: operations["listUserFavoriteCocktails"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/{id}/ingredients/batch-store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Save user ingredients
-         * @description Save multiple ingredients to user shelf
-         */
-        post: operations["batchStoreUserIngredients"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/{id}/ingredients/batch-delete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Delete user ingredients
-         * @description Delete multiple ingredients from user shelf
-         */
-        post: operations["batchDeleteUserIngredients"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/{id}/ingredients/recommend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Recommend user ingredients
-         * @description Shows a list of ingredients that will increase total shelf cocktails when added to user shef
-         */
-        get: operations["recommendIngredients"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/bars/{id}/ingredients": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List bar shelf ingredients
-         * @description Ingredients that bar has in it's shelf
-         */
-        get: operations["listBarShelfIngredients"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/bars/{id}/ingredients/batch-store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Save bar ingredients
-         * @description Save multiple ingredients to bar shelf
-         */
-        post: operations["batchStoreBarShelfIngredients"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/bars/{id}/ingredients/batch-delete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Delete bar ingredients
-         * @description Delete multiple ingredients from bar shelf
-         */
-        post: operations["batchDeleteBarShelfIngredients"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/bars/{id}/cocktails": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List bar shelf cocktails
-         * @description Cocktails that the bar can make with ingredients on their shelf
-         */
-        get: operations["listBarShelfCocktails"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/bars/{id}/ingredients/recommend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Recommend bar ingredients
-         * @description Shows a list of ingredients that will increase total bar shelf cocktails when added to bar shef
-         */
-        get: operations["recommendBarIngredients"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/{id}/shopping-list": {
+    "/members/{id}/shopping-list": {
         parameters: {
             query?: never;
             header?: never;
@@ -1872,7 +2160,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/users/{id}/shopping-list/batch-store": {
+    "/members/{id}/shopping-list/batch-store": {
         parameters: {
             query?: never;
             header?: never;
@@ -1892,7 +2180,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/users/{id}/shopping-list/batch-delete": {
+    "/members/{id}/shopping-list/batch-delete": {
         parameters: {
             query?: never;
             header?: never;
@@ -1912,7 +2200,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/users/{id}/shopping-list/share": {
+    "/members/{id}/shopping-list/share": {
         parameters: {
             query?: never;
             header?: never;
@@ -1932,7 +2220,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/bars/{id}/stats": {
+    "/bars/{id}/stats/taste": {
         parameters: {
             query?: never;
             header?: never;
@@ -1940,10 +2228,70 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Show bar stats
-         * @description Show detailed stats about a single bar
+         * Taste profile
+         * @description Returns taste profile derived from bar member favorites and ratings.
          */
-        get: operations["showBarStats"];
+        get: operations["getMemberTaste"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bars/{id}/stats/totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bar totals
+         * @description Get total stats for a bar
+         */
+        get: operations["getBarTotals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bars/{id}/stats/ingredient-distribution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ingredient distribution
+         * @description Get ingredient distribution for a bar
+         */
+        get: operations["getBarIngredientDistribution"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bars/{id}/stats/top": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Top stats
+         * @description Get top rated resources for a bar
+         */
+        get: operations["getBarTopRated"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2028,7 +2376,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/users": {
+    "/taste-descriptors": {
         parameters: {
             query?: never;
             header?: never;
@@ -2036,45 +2384,13 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List users
-         * @description Show a list of all users in a bar
+         * List taste descriptors
+         * @description List application-managed taste descriptors
          */
-        get: operations["listUsers"];
+        get: operations["listTasteDescriptors"];
         put?: never;
-        /**
-         * Create user
-         * @description Create a new user
-         */
-        post: operations["saveUser"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Show user
-         * @description Show a single user
-         */
-        get: operations["showUser"];
-        /**
-         * Update user
-         * @description Update a single user
-         */
-        put: operations["updateUser"];
         post?: never;
-        /**
-         * Delete user
-         * @description Delete a single user
-         */
-        delete: operations["deleteUser"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2195,28 +2511,18 @@ export interface components {
                 full_text: string;
             };
         };
-        /** @description Represents a bar with basic information */
-        BarBasic: {
-            /**
-             * @description The ID of the bar
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description The slug of the bar
-             * @example bar-name-1
-             */
-            slug: string;
-            /**
-             * @description The name of the bar
-             * @example Bar name
-             */
-            name: string;
-            /**
-             * @description The subtitle of the bar
-             * @example Bar subtitle
-             */
-            subtitle: string | null;
+        /** @description Resource representing total stats for a bar */
+        BarIngredientDistributionResource: {
+            main_category_ingredient_distribution: {
+                /** @example 1 */
+                id: number;
+                /** @example spirits */
+                slug: string;
+                /** @example Spirits */
+                name: string;
+                /** @example 12 */
+                ingredients_count: number;
+            }[];
         };
         /** @description Represents a bar membership */
         BarMembership: {
@@ -2236,10 +2542,10 @@ export interface components {
              */
             bar_id: number;
             /**
-             * @description Indicates if the shelf is public
-             * @example true
+             * @description The ID of the role
+             * @example 1
              */
-            is_shelf_public: boolean;
+            user_role_id: number;
         };
         /** @description Details about a bar */
         Bar: {
@@ -2283,6 +2589,11 @@ export interface components {
              */
             search_host: string | null;
             /**
+             * @description Version of the starter media catalog the bar was last synced with
+             * @example 2026.08.21
+             */
+            catalog_version: string | null;
+            /**
              * @description Auth token used to access the bar's search engine
              * @example null
              */
@@ -2321,6 +2632,50 @@ export interface components {
              * @example true
              */
             is_public: boolean;
+        };
+        /** @description Resource representing total stats for a bar */
+        BarTopStatsResource: {
+            top_bar_cocktails: {
+                /** @example 1 */
+                id: number;
+                /** @example gin */
+                slug: string;
+                /** @example Gin */
+                name: string;
+                /** @example 1 */
+                avg_rating: number;
+                /** @example 1 */
+                votes: number;
+            }[];
+            top_member_ingredients: {
+                /** @example 1 */
+                id: number;
+                /** @example old-fashioned */
+                slug: string;
+                /** @example Old Fashioned */
+                name: string;
+                /** @example 3 */
+                cocktails_count: number;
+            }[];
+        };
+        /** @description Resource representing total stats for a bar */
+        BarTotalStatsResource: {
+            /** @example 1 */
+            total_cocktails: number;
+            /** @example 1 */
+            total_ingredients: number;
+            /** @example 1 */
+            total_favorited_cocktails: number;
+            /** @example 1 */
+            total_shelf_cocktails: number;
+            /** @example 1 */
+            total_bar_shelf_ingredients: number;
+            /** @example 1 */
+            total_bar_shelf_cocktails: number;
+            /** @example 1 */
+            total_collections: number;
+            /** @example 1 */
+            total_bar_members: number;
         };
         /** @description Represents a calculator block with basic information */
         CalculatorBlock: {
@@ -2456,26 +2811,6 @@ export interface components {
             is_specified: boolean;
             formatted: components["schemas"]["AmountFormats"];
             /**
-             * @description Is the ingredient in the user's shelf
-             * @example true
-             */
-            in_shelf?: boolean;
-            /**
-             * @description Is the ingredient in the user's shelf as a variant
-             * @example true
-             */
-            in_shelf_as_variant?: boolean;
-            /**
-             * @description Is the ingredient in the user's shelf as a substitute
-             * @example true
-             */
-            in_shelf_as_substitute?: boolean;
-            /**
-             * @description Is the ingredient in the user's shelf as a complex ingredient
-             * @example true
-             */
-            in_shelf_as_complex_ingredient?: boolean;
-            /**
              * @description Is the ingredient in the bar shelf
              * @example true
              */
@@ -2506,8 +2841,6 @@ export interface components {
             /** @example ml */
             units: string | null;
             /** @example true */
-            in_shelf: boolean;
-            /** @example true */
             in_bar_shelf: boolean;
         };
         /** @description Cocktail method resource */
@@ -2522,6 +2855,11 @@ export interface components {
              * @example Shake
              */
             name: string;
+            /**
+             * @description Cocktail method description
+             * @example Shake with ice to chill and dilute
+             */
+            description: string | null;
             /**
              * @description Dilution percentage
              * @example 20
@@ -2619,12 +2957,12 @@ export interface components {
             }[];
             rating?: {
                 /**
-                 * @description Current user's rating
+                 * @description Current user's rating on a 0.5 step
                  * @example 1
                  */
                 user: number | null;
                 /**
-                 * @description Average rating
+                 * @description Average rating rounded to the nearest 0.5
                  * @example 4
                  */
                 average: number;
@@ -2659,31 +2997,25 @@ export interface components {
             abv: number | null;
             /**
              * Format: float
-             * @description Cocktail volume in milliliters
+             * @description Persisted cocktail volume in milliliters, calculated from the ingredients and the method dilution
              * @example 200
              */
-            volume_ml?: number;
+            volume_ml: number;
             /**
              * Format: float
-             * @description Alcohol units in the cocktail
+             * @description Alcohol content expressed in the bar's standard-drink convention: US standard drinks (14 g of pure alcohol) for `us` bars or UK units (8 g) for `uk` bars. Derived from the persisted ABV and volume
              * @example 1.5
              */
-            alcohol_units?: number;
+            alcohol_units: number;
             /**
-             * Format: float
-             * @description Calories in the cocktail
+             * @description Persisted calorie content of the cocktail, counting alcohol calories only
              * @example 150
              */
-            calories?: number;
+            calories: number;
             /** @description User who created the cocktail */
             created_user?: components["schemas"]["UserBasic"];
             /** @description User who last updated the cocktail */
             updated_user?: components["schemas"]["UserBasic"] | null;
-            /**
-             * @description Is the cocktail in the user's shelf
-             * @example true
-             */
-            in_shelf?: boolean;
             /**
              * @description Is the cocktail in the bar's shelf
              * @example true
@@ -2726,6 +3058,16 @@ export interface components {
              * @example 2023
              */
             year?: number | null;
+            /**
+             * @description Historical author of the cocktail recipe
+             * @example Jerry Thomas
+             */
+            author?: string | null;
+            /**
+             * @description Historical bar or venue where the cocktail was originally created
+             * @example American Bar, London
+             */
+            origin_bar?: string | null;
         };
         /** @description Collection resource */
         Collection: {
@@ -2743,68 +3085,6 @@ export interface components {
             created_at: unknown;
             created_user?: components["schemas"]["UserBasic"];
             cocktails?: components["schemas"]["CocktailBasic"][];
-        };
-        /** @description Cocktail explore resource */
-        CocktailExplore: {
-            bar: components["schemas"]["BarBasic"];
-            /** @example Cocktail name */
-            name: string;
-            /** @example Step by step instructions */
-            instructions: string;
-            /** @example Garnish */
-            garnish: string | null;
-            /** @example Cocktail description */
-            description: string | null;
-            /** @example Source of the recipe */
-            source: string | null;
-            tags: string[];
-            glass: string | null;
-            utensils: string[];
-            method: string | null;
-            images: {
-                /** @example 1 */
-                sort?: number;
-                /** @example a1b2c3d4e5f6g7h8i9j0 */
-                placeholder_hash?: string;
-                /** @example https://example.com/image.jpg */
-                url?: string;
-                /** @example Image copyright */
-                copyright?: string;
-            }[];
-            ingredients: {
-                ingredient?: {
-                    /** @example Ingredient name */
-                    name?: string;
-                };
-                /** @example 30 */
-                amount?: number;
-                /** @example 45 */
-                amount_max?: number | null;
-                /** @example ml */
-                units?: string;
-                /** @example true */
-                optional?: boolean;
-                /** @example Ingredient note */
-                note?: string | null;
-                substitutes?: {
-                    ingredient?: {
-                        /** @example Ingredient name */
-                        name?: string;
-                    };
-                    /** @example 30 */
-                    amount?: number | null;
-                    /** @example 45 */
-                    amount_max?: number | null;
-                    /** @example ml */
-                    units?: string | null;
-                }[];
-            }[];
-            /**
-             * Format: float
-             * @description Alcohol by volume (ABV) percentage
-             * @example 0.5
-             */
-            abv?: number | null;
         };
         /** @description Export resource */
         Export: {
@@ -2846,6 +3126,23 @@ export interface components {
              * @example Shake
              */
             method?: string;
+            /**
+             * @description Generated author or creator of the cocktail
+             * @example Donn Beach
+             */
+            author?: string | null;
+            /**
+             * @description Year the cocktail was created or first published
+             * @example 1934
+             */
+            year?: number | null;
+            /**
+             * @description Historical bar or venue where the cocktail was created
+             * @example American Bar, London
+             */
+            origin_bar?: string | null;
+            /** @description Suggested tags derived from the recipe text */
+            tags?: string[];
             /** @description List of ingredients required for the cocktail */
             ingredients: {
                 /**
@@ -2920,6 +3217,18 @@ export interface components {
              * @example Smirnoff
              */
             distillery?: string | null;
+        };
+        /** @description Taste descriptors generated by an LLM */
+        GeneratedIngredientTasteDescriptorsResource: {
+            /**
+             * @description Taste descriptors for the ingredient, most fitting first
+             * @example [
+             *       "herbal",
+             *       "bitter",
+             *       "sweet"
+             *     ]
+             */
+            taste_descriptors: string[];
         };
         /** @description Represents glassware */
         Glass: {
@@ -3012,8 +3321,45 @@ export interface components {
              * @example Gin
              */
             name: string;
+            /**
+             * @description The color of the ingredient
+             * @example #FFFFFF
+             */
+            color?: string | null;
+            /**
+             * @description The category of the ingredient
+             * @example Spirits > Gin
+             */
+            category?: string | null;
             /** @description Main resource image */
             image?: components["schemas"]["Image"];
+        };
+        /** @description Represents a part of a complex ingredient with amount */
+        IngredientPart: {
+            /**
+             * Format: float
+             * @description The amount of this part
+             * @example 200
+             */
+            amount: number;
+            /**
+             * Format: float
+             * @description The maximum amount range
+             * @example null
+             */
+            amount_max?: number | null;
+            /**
+             * @description The units of measurement
+             * @example ml
+             */
+            units: string;
+            /**
+             * @description Optional note for this part
+             * @example freshly squeezed
+             */
+            note: string | null;
+            /** @description The ingredient used in this part */
+            ingredient: components["schemas"]["IngredientBasic"];
         };
         /** @description Ingredient price */
         IngredientPrice: {
@@ -3117,16 +3463,6 @@ export interface components {
                 can_delete?: boolean;
             };
             /**
-             * @description Whether the user has this ingredient in their shelf
-             * @example true
-             */
-            in_shelf?: boolean;
-            /**
-             * @description Whether the user has this ingredient in their shelf as a variant
-             * @example true
-             */
-            in_shelf_as_variant?: boolean;
-            /**
              * @description Whether the bar has this ingredient in their shelf
              * @example true
              */
@@ -3137,6 +3473,11 @@ export interface components {
              */
             in_bar_shelf_as_variant?: boolean;
             /**
+             * @description Whether the bar has this ingredient in stock as a makeable ingredient
+             * @example true
+             */
+            in_bar_shelf_as_complex?: boolean;
+            /**
              * @description Whether the user has this ingredient in their shopping list
              * @example true
              */
@@ -3146,7 +3487,7 @@ export interface components {
             /** @description Ingredients that can be substituted with this ingredient */
             can_be_substituted_with?: components["schemas"]["IngredientBasic"][];
             /** @description Parts of this ingredient */
-            ingredient_parts?: components["schemas"]["IngredientBasic"][];
+            ingredient_parts?: components["schemas"]["IngredientPart"][];
             /** @description Prices of the ingredient */
             prices?: components["schemas"]["IngredientPrice"][];
             /**
@@ -3176,6 +3517,76 @@ export interface components {
              * @example ml
              */
             units?: string | null;
+            /** @description Rating summary for the ingredient */
+            rating?: {
+                /**
+                 * Format: float
+                 * @description The requesting member rating, or null when unrated
+                 * @example 3.5
+                 */
+                user?: number | null;
+                /**
+                 * Format: float
+                 * @description The average rating rounded to the nearest 0.5
+                 * @example 4.5
+                 */
+                average?: number;
+                /**
+                 * @description The number of ratings
+                 * @example 3
+                 */
+                total_votes?: number;
+            };
+            /** @description Taste descriptors attached to the ingredient */
+            taste_descriptors?: components["schemas"]["TasteDescriptor"][];
+        };
+        /** @description Ingredient review resource */
+        IngredientReview: {
+            /**
+             * @description Review ID
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description Review text content
+             * @example Smoky and complex.
+             */
+            content: string;
+            /**
+             * @description Author current rating for the ingredient, joined live from ratings
+             * @example 4.5
+             */
+            rating: number | null;
+            /**
+             * @description Optional recommendation verdict
+             * @example recommend
+             * @enum {string|null}
+             */
+            recommendation: "avoid" | "decent" | "recommend" | null;
+            author: {
+                /**
+                 * @description Author user ID
+                 * @example 1
+                 */
+                id?: number;
+                /**
+                 * @description Author display name
+                 * @example John Doe
+                 */
+                name?: string;
+            };
+            /**
+             * Format: date-time
+             * @description Creation date and time
+             * @example 2022-01-01T00:00:00+00:00
+             */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description Last update date and time
+             * @example 2022-01-02T00:00:00+00:00
+             */
+            updated_at: string | null;
         };
         /** @description Represents an ingredient tree with its children */
         IngredientTree: {
@@ -3183,12 +3594,92 @@ export interface components {
             /** @description Recursive list of child ingredients */
             children: components["schemas"]["IngredientTree"][];
         };
+        /** @description Represents a member-owned inventory */
+        MemberInventory: {
+            /** @example 1 */
+            id: number;
+            /** @example My Shelf */
+            name: string;
+            /** @example 24 */
+            ingredient_count: number;
+        };
+        /** @description Represents a user in current bar */
+        User: {
+            /**
+             * @description User ID
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description User name
+             * @example Bartender
+             */
+            name: string;
+            /**
+             * @description User email
+             * @example test@email.com
+             */
+            email: string;
+            /**
+             * @description Subscription status
+             * @example true
+             */
+            is_subscribed: boolean;
+            role: {
+                /**
+                 * @description Role ID
+                 * @example 1
+                 */
+                id: number | null;
+                /**
+                 * @description Role name
+                 * @example Admin
+                 */
+                name: string | null;
+            };
+        };
+        /** @description Menu Category resource */
+        MenuCategory: {
+            /** @example Category name */
+            name: string;
+            /** @example 1 */
+            sort: number;
+            /** @example true */
+            is_enabled?: boolean;
+            items: {
+                /** @example 1 */
+                id: number;
+                type: components["schemas"]["MenuItemTypeEnum"];
+                /** @example 1 */
+                sort: number;
+                price: components["schemas"]["Price"];
+                /**
+                 * @description Cocktail name
+                 * @example Cocktail name
+                 */
+                name: string;
+                /** @example Cocktail description */
+                description: string | null;
+                /**
+                 * @description Indicates if the item is in the bar inventory
+                 * @example false
+                 */
+                is_bar_inventory_aware: boolean;
+            }[];
+        };
         /** @description Menu resource */
         MenuPublic: {
             /** @description Bar information */
             bar: {
                 /** @example Bar name */
                 name: string;
+                /**
+                 * @description Whether the bar is publicly accessible
+                 * @example true
+                 */
+                is_public: boolean;
+                /** @example bar-slug */
+                slug: string;
                 /** @example Bar subtitle */
                 subtitle: string | null;
                 /** @example Bar description */
@@ -3202,6 +3693,11 @@ export interface components {
                  */
                 images?: string[];
             };
+            /**
+             * Format: date-time
+             * @description Last update date
+             */
+            updated_at: string | null;
             /** @description List of menu categories */
             categories: {
                 /** @example Category name */
@@ -3215,6 +3711,8 @@ export interface components {
                     price: components["schemas"]["Price"];
                     /** @example 01ARZ3NDEKTSV4RRFFQ69G5FAV */
                     public_id: string | null;
+                    /** @example cocktail-slug */
+                    slug?: string | null;
                     /** @example Cocktail name */
                     name: string;
                     description: string | null;
@@ -3245,25 +3743,8 @@ export interface components {
              * @description Last update date
              */
             updated_at: string | null;
-            categories: {
-                /** @example Category name */
-                name: string;
-                items: {
-                    /** @example 1 */
-                    id: number;
-                    type: components["schemas"]["MenuItemTypeEnum"];
-                    /** @example 1 */
-                    sort: number;
-                    price: components["schemas"]["Price"];
-                    /**
-                     * @description Cocktail name
-                     * @example Cocktail name
-                     */
-                    name: string;
-                    /** @example Cocktail description */
-                    description: string | null;
-                }[];
-            }[];
+            /** @description Menu categories */
+            categories: components["schemas"]["MenuCategory"][];
         };
         /** @description Note resource */
         Note: {
@@ -3388,7 +3869,7 @@ export interface components {
             memberships: components["schemas"]["BarMembership"][];
             /** @description OAuth credentials */
             oauth_credentials: components["schemas"]["OauthCredential"][];
-            settings: components["schemas"]["ProfileSettings"];
+            settings: components["schemas"]["ProfileSettings"] | null;
         };
         /** @description Public details about a bar */
         PublicBarResource: {
@@ -3516,6 +3997,11 @@ export interface components {
              * @example 2023
              */
             year: number | null;
+            /**
+             * @description Historical author of the cocktail recipe
+             * @example Jerry Thomas
+             */
+            author?: string | null;
             /** @description List of ingredients required to make the cocktail */
             ingredients: {
                 /**
@@ -3603,10 +4089,51 @@ export interface components {
              */
             copyright: string | null;
         };
+        /** @description Review resource */
+        Review: {
+            /**
+             * @description Review ID
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description Review text content
+             * @example A great cocktail.
+             */
+            content: string;
+            /**
+             * @description Author current rating for the cocktail, joined live from ratings
+             * @example 4.5
+             */
+            rating: number | null;
+            author: {
+                /**
+                 * @description Author user ID
+                 * @example 1
+                 */
+                id?: number;
+                /**
+                 * @description Author display name
+                 * @example John Doe
+                 */
+                name?: string;
+            };
+            /**
+             * Format: date-time
+             * @description Creation date and time
+             * @example 2022-01-01T00:00:00+00:00
+             */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description Last update date and time
+             * @example 2022-01-02T00:00:00+00:00
+             */
+            updated_at: string | null;
+        };
         /** @description SSO Provider information */
         SSOProvider: {
-            /** @example github */
-            name: string;
+            name: components["schemas"]["OauthProvider"];
             /** @example GitHub */
             display_name: string;
             /**
@@ -3614,6 +4141,13 @@ export interface components {
              * @example true
              */
             enabled: boolean;
+        };
+        /** @description Result of identifying bottles on an uploaded shelf photo */
+        ShelfPhotoResultResource: {
+            /** @description Bar ingredients marked as in stock */
+            stocked: components["schemas"]["IngredientBasic"][];
+            /** @description Bottle names read from the photo that match no bar ingredient and were not stocked */
+            unmatched: string[];
         };
         /** @description Subscription resource */
         Subscription: {
@@ -3674,6 +4208,25 @@ export interface components {
              */
             cocktails_count: number;
         };
+        /** @description Taste descriptor resource */
+        TasteDescriptor: {
+            /**
+             * @description Taste descriptor ID
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description Taste descriptor display name
+             * @example Smoky
+             */
+            name: string;
+            /**
+             * @description Taxonomy group the descriptor belongs to
+             * @example family
+             * @enum {string}
+             */
+            group: "taste" | "family" | "flavor" | "mouthfeel" | "body" | "finish" | "profile";
+        };
         /** @description Auth token resource */
         Token: {
             /**
@@ -3695,46 +4248,6 @@ export interface components {
              */
             name: string;
         };
-        /** @description Represents a user in current bar */
-        User: {
-            /**
-             * @description User ID
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description User name
-             * @example Bartender
-             */
-            name: string;
-            /**
-             * @description User email
-             * @example test@email.com
-             */
-            email: string;
-            /**
-             * @description Subscription status
-             * @example true
-             */
-            is_subscribed: boolean;
-            role: {
-                /**
-                 * @description Bar ID
-                 * @example 1
-                 */
-                bar_id: number;
-                /**
-                 * @description Role ID
-                 * @example 1
-                 */
-                role_id: number | null;
-                /**
-                 * @description Role name
-                 * @example Admin
-                 */
-                role_name: string | null;
-            };
-        };
         /** @description Shopping list resource */
         ShoppingList: {
             ingredient: components["schemas"]["IngredientBasic"];
@@ -3750,6 +4263,48 @@ export interface components {
                 paddle_name: string | null;
             };
             subscription: components["schemas"]["Subscription"] | null;
+        };
+        /** @description Represents a user taste profile with favorite and negative tags, and favorite ingredients */
+        UserTasteProfile: {
+            favorite_tags: {
+                /** @example Tropical */
+                name: string;
+                /**
+                 * Format: float
+                 * @example 1
+                 */
+                weight: number;
+            }[];
+            disliked_tags?: {
+                /** @example Tropical */
+                name: string;
+                /**
+                 * Format: float
+                 * @example 1
+                 */
+                weight: number;
+            }[];
+            abv_distribution: {
+                /**
+                 * @description low: 0–10%, medium: >10–20%, high: >20%
+                 * @example medium
+                 * @enum {string}
+                 */
+                bucket: "low" | "medium" | "high";
+                /** @example 4 */
+                count: number;
+                /**
+                 * Format: float
+                 * @example 0.5714
+                 */
+                ratio: number;
+            }[];
+            /**
+             * Format: float
+             * @description Average ABV of preferred cocktails; null when no preference data exists
+             * @example 18.5
+             */
+            average_abv: number | null;
         };
         /** @description Represents a utensil with basic information */
         Utensil: {
@@ -3770,7 +4325,7 @@ export interface components {
             description: string | null;
         };
         /** @enum {string} */
-        AbilityEnum: "cocktails.read" | "cocktails.write" | "cocktails.import" | "ingredients.read" | "ingredients.write" | "bars.read" | "bars.write";
+        AbilityEnum: "cocktails.read" | "cocktails.write" | "cocktails.import" | "ingredients.read" | "ingredients.write" | "bars.read" | "bars.write" | "menu.read" | "menu.write";
         /** @enum {string} */
         BarStatusEnum: "provisioning" | "active" | "deactivated";
         /** @enum {string} */
@@ -3803,6 +4358,12 @@ export interface components {
              * @example EUR
              */
             default_currency?: string | null;
+            /**
+             * @description Convention used to express the alcohol content of cocktails. `uk` for UK alcohol units, `us` for US standard drinks. Default `uk`.
+             * @example uk
+             * @enum {string}
+             */
+            standard_drink_region?: "us" | "uk";
             /** @description Enable users with invite code to join this bar. Default `false`. */
             enable_invites?: boolean;
             /** @description List of data that the bar will start with. Cocktails cannot be imported without ingredients. */
@@ -3815,66 +4376,12 @@ export interface components {
         BarSettings: {
             default_units?: string | null;
             default_currency?: string | null;
-        };
-        BarStats: {
-            /** @example 1 */
-            total_cocktails: number;
-            /** @example 1 */
-            total_ingredients: number;
-            /** @example 1 */
-            total_favorited_cocktails: number;
-            /** @example 1 */
-            total_shelf_cocktails: number;
-            /** @example 1 */
-            total_shelf_ingredients: number;
-            /** @example 1 */
-            total_bar_shelf_ingredients: number;
-            /** @example 1 */
-            total_bar_shelf_cocktails: number;
-            /** @example 1 */
-            total_bar_members: number;
-            /** @example 1 */
-            total_collections: number;
-            favorite_tags: {
-                /** @example 31 */
-                id: number;
-                /** @example Tag name */
-                name: string;
-                /** @example 12 */
-                cocktails_count: number;
-            }[];
-            your_top_ingredients: {
-                /** @example 1 */
-                id: number;
-                /** @example gin */
-                slug: string;
-                /** @example Gin */
-                name: string;
-                /** @example 1 */
-                cocktails_count: number;
-            }[];
-            most_popular_ingredients: {
-                /** @example 1 */
-                id: number;
-                /** @example gin */
-                slug: string;
-                /** @example Gin */
-                name: string;
-                /** @example 1 */
-                cocktails_count: number;
-            }[];
-            top_rated_cocktails: {
-                /** @example 1 */
-                id: number;
-                /** @example old-fashioned */
-                slug: string;
-                /** @example Old Fashioned */
-                name: string;
-                /** @example 3 */
-                avg_rating: number;
-                /** @example 42 */
-                votes: number;
-            }[];
+            /**
+             * @description Convention used to express the alcohol content of cocktails. `uk` for UK alcohol units, `us` for US standard drinks.
+             * @example uk
+             * @enum {string}
+             */
+            standard_drink_region?: "us" | "uk";
         };
         CalculatorBlockRequest: {
             label: string;
@@ -3888,7 +4395,7 @@ export interface components {
         CalculatorBlockSettings: {
             suffix?: string | null;
             prefix?: string | null;
-            decimal_places?: string | null;
+            decimal_places?: number | null;
         };
         CalculatorRequest: {
             name: string;
@@ -3899,6 +4406,23 @@ export interface components {
             inputs: {
                 [key: string]: string;
             };
+        };
+        ChangePasswordRequest: {
+            /**
+             * Format: password
+             * @example newpassword
+             */
+            new_password: string;
+            /**
+             * Format: password
+             * @example current
+             */
+            current_password: string;
+            /**
+             * Format: password
+             * @example newpassword
+             */
+            new_password_confirmation: string;
         };
         CocktailIngredientRequest: {
             ingredient_id: number;
@@ -3942,6 +4466,8 @@ export interface components {
             name: string;
             /** @example 20 */
             dilution_percentage: number;
+            /** @example Shake with ice to chill and dilute */
+            description?: string | null;
         };
         CocktailRequest: {
             /** @example Cocktail name */
@@ -3968,14 +4494,54 @@ export interface components {
             parent_cocktail_id?: number | null;
             /** @example 2023 */
             year?: number | null;
+            /** @example Jerry Thomas */
+            author?: string | null;
+            /** @example American Bar, London */
+            origin_bar?: string | null;
         };
         CollectionRequest: {
-            /** @example Collection name */
+            /**
+             * @description Name of the collection
+             * @example My summer cocktails
+             */
             name: string;
-            /** @example Collection description */
+            /**
+             * @description A short description of the collection
+             * @example Refreshing cocktails for a hot summer day.
+             */
             description?: string | null;
+            /**
+             * @description Whether the collection should be shared with the bar. Shared collections are visible to all bar members. Default `false`.
+             * @example false
+             */
             is_bar_shared?: boolean;
+            /**
+             * @description List of cocktail ids that belong to this collection
+             * @example [
+             *       1,
+             *       2,
+             *       3
+             *     ]
+             */
             cocktails?: number[];
+        };
+        ComplexIngredientPartRequest: {
+            /** @example 1 */
+            ingredient_id: number;
+            /**
+             * Format: float
+             * @example 200
+             */
+            amount: number;
+            /**
+             * Format: float
+             * @example null
+             */
+            amount_max?: number | null;
+            /** @example ml */
+            units: string;
+            /** @example freshly squeezed */
+            note?: string | null;
         };
         ExportRequest: {
             type?: components["schemas"]["ExportTypeEnum"];
@@ -4013,7 +4579,7 @@ export interface components {
              * Format: binary
              * @description Image file. Base64 encoded images also supported. Max 50MB
              */
-            image: string | null | Blob;
+            image: string | Blob | null;
             /** @description Existing image id, used to update an existing image */
             id?: number | null;
             /** @example 1 */
@@ -4036,6 +4602,7 @@ export interface components {
         };
         IngredientPriceRequest: {
             price_category_id: number;
+            /** Format: float */
             price: number;
             /** Format: float */
             amount: number;
@@ -4065,8 +4632,8 @@ export interface components {
             parent_ingredient_id?: number | null;
             /** @description Existing image ids */
             images?: number[];
-            /** @description Existing ingredient ids */
-            complex_ingredient_part_ids?: number[];
+            /** @description Parts that make up this complex ingredient */
+            complex_ingredient_parts?: components["schemas"]["ComplexIngredientPartRequest"][];
             prices?: components["schemas"]["IngredientPriceRequest"][];
             /**
              * @description Calculator you want to attach to this ingredient
@@ -4090,9 +4657,29 @@ export interface components {
              * @example ml
              */
             units?: string | null;
+            /**
+             * @description Taste descriptor names attached to the ingredient. Descriptors not in the static taste descriptor list are ignored.
+             * @example [
+             *       "Smoky",
+             *       "Sweet"
+             *     ]
+             */
+            taste_descriptors?: string[];
+        };
+        IngredientReviewRequest: {
+            /** @example Smoky and complex, great value. */
+            content: string;
+            /**
+             * @example recommend
+             * @enum {string|null}
+             */
+            recommendation?: "avoid" | "decent" | "recommend" | null;
         };
         LoginRequest: {
-            /** @example admin@example.com */
+            /**
+             * Format: email
+             * @example admin@example.com
+             */
             email: string;
             /**
              * Format: password
@@ -4102,12 +4689,17 @@ export interface components {
             /** @example My device */
             token_name?: string | null;
         };
+        MenuCategoryRequest: {
+            /** @example 1 */
+            sort: number;
+            name: string;
+            items: components["schemas"]["MenuItemRequest"][];
+            isEnabled?: boolean;
+        };
         MenuItemRequest: {
             /** @example 1 */
             id: number;
             type: components["schemas"]["MenuItemTypeEnum"];
-            /** @example Category name */
-            category_name: string;
             /** @example 1 */
             sort: number;
             /**
@@ -4120,10 +4712,11 @@ export interface components {
              * @example EUR
              */
             currency: string;
+            is_bar_inventory_aware: boolean;
         };
         MenuRequest: {
             is_enabled: boolean;
-            items: components["schemas"]["MenuItemRequest"][];
+            categories: components["schemas"]["MenuCategoryRequest"][];
         };
         NoteRequest: {
             /** @example Note text */
@@ -4154,23 +4747,22 @@ export interface components {
         ProfileRequest: {
             /** @example Bar Tender */
             name: string;
-            /** @example new@email.com */
+            /**
+             * Format: email
+             * @example new@email.com
+             */
             email: string;
             settings?: components["schemas"]["ProfileSettings"] | null;
-            bar_id?: number | null;
-            /**
-             * Format: password
-             * @example newpassword
-             */
-            password?: string | null;
-            is_shelf_public?: boolean;
         };
         ProfileSettings: {
             language?: string | null;
             theme?: string | null;
         };
         RegisterRequest: {
-            /** @example admin@example.com */
+            /**
+             * Format: email
+             * @example admin@example.com
+             */
             email: string;
             /** @example Bar Tender */
             name: string;
@@ -4179,6 +4771,10 @@ export interface components {
              * @example password
              */
             password: string;
+        };
+        ReviewRequest: {
+            /** @example A great cocktail, well balanced. */
+            content: string;
         };
         ServerVersion: {
             /**
@@ -4191,6 +4787,11 @@ export interface components {
              * @example 3.1.0
              */
             latest_version: string;
+            /**
+             * @description Latest released version of the default datapack catalog, or null when not available
+             * @example 2026.08.21
+             */
+            latest_catalog_version: string | null;
             /**
              * @description Whether the server is running the latest version
              * @example true
@@ -4218,6 +4819,16 @@ export interface components {
              * @example true
              */
             is_ai_enabled: boolean;
+            /**
+             * @description Whether image AI features are enabled
+             * @example true
+             */
+            is_ai_image_enabled: boolean;
+            /**
+             * @description Whether AI classification features (e.g. ingredient taste descriptors) are enabled
+             * @example true
+             */
+            is_ai_classification_enabled: boolean;
         };
         ShoppingListRequest: {
             ingredients: {
@@ -4229,18 +4840,24 @@ export interface components {
             /** @example Floral */
             name: string;
         };
-        UserRequest: {
-            /** @example 1 */
-            role_id: number;
-            /** @example admin@example.com */
-            email: string;
-            /** @example Bar Tender */
-            name: string;
+        UpdateMemberRequest: {
             /**
-             * Format: password
-             * @example password
+             * @example 1
+             * @enum {integer}
              */
-            password: string;
+            role_id: 1 | 3 | 4;
+        };
+        UserRequest: {
+            /**
+             * @example 1
+             * @enum {integer}
+             */
+            role_id: 1 | 3 | 4;
+            /**
+             * Format: email
+             * @example admin@example.com
+             */
+            email: string;
         };
         UtensilRequest: {
             /** @example Shaker */
@@ -4259,187 +4876,138 @@ export interface components {
          * @description Provides a list of supported SSO providers.
          * @enum {string}
          */
-        OauthProvider: "github" | "google" | "gitlab" | "authentik" | "authelia" | "kanidm" | "keycloak" | "pocketid" | "zitadel";
+        OauthProvider: "github" | "google" | "gitlab" | "authentik" | "authelia" | "kanidm" | "keycloak" | "pocketid" | "zitadel" | "oidc";
         /**
-         * Cocktail recipe - Draft 02
-         * @description Schema for a cocktail recipe including detailed ingredient data. Draft 02 splits ingredients and recipe data.
+         * Cocktail recipe - Draft 04
+         * @description Schema for a cocktail recipe.
          */
-        "cocktail-02.schema": {
-            recipe: {
+        "cocktail-04.schema": {
+            /**
+             * @description Name of the recipe
+             * @example Margarita
+             */
+            name: string;
+            /**
+             * @description Recipe instructions
+             * @example Shake all ingredients with ice and strain into a chilled glass.
+             */
+            instructions: string;
+            /**
+             * Format: date-time
+             * @description Date of recipe
+             * @example 2024-07-21T15:30:00Z
+             */
+            created_at?: string | null;
+            /**
+             * @description Source of the recipe, either URL, author or book reference
+             * @example https://example.com/margarita-recipe
+             * @example John Doe
+             * @example Death&Co
+             */
+            source?: string | null;
+            /**
+             * @description Recipe description
+             * @example A refreshing blend of tequila, lime juice, and triple sec.
+             */
+            description?: string | null;
+            /**
+             * @description Cocktail garnish
+             * @example Lime wheel
+             */
+            garnish?: string | null;
+            /**
+             * @description Total ABV of made cocktail
+             * @example 12.5
+             */
+            abv?: number | null;
+            /**
+             * @description Short keywords to describe cocktail
+             * @example [
+             *       "refreshing",
+             *       "citrus",
+             *       "classic"
+             *     ]
+             */
+            tags?: string[];
+            /**
+             * @description Glassware type, like 'Coupe', 'Highball', etc.
+             * @example Coupe
+             */
+            glass?: string | null;
+            /**
+             * @description Cocktail method
+             * @example Shake
+             */
+            method?: string | null;
+            /** @description List of cocktail images */
+            images?: {
                 /**
-                 * Format: slug
-                 * @description The unique identifier for a cocktail
-                 * @example margarita
+                 * @example https://example.com/image.jpg
+                 * @example /path/to/image.png
                  */
-                _id: string;
+                uri: string | unknown | unknown;
+                /** @description Computed placeholder hash, like thumbhash, blurhash and similar */
+                placeholder_hash?: string | null;
                 /**
-                 * @description Name of the recipe
-                 * @example Margarita
+                 * @description Image copyright information
+                 * @example © 2024 Bar Assistant
+                 */
+                copyright: string;
+            }[];
+            /** @description List of cocktail ingredients and substitutes (can be empty) */
+            ingredients?: {
+                /**
+                 * @description Name of the ingredient
+                 * @example Tequila
                  */
                 name: string;
                 /**
-                 * @description Recipe instructions
-                 * @example Shake all ingredients with ice and strain into a chilled glass.
+                 * @description Amount of the ingredient
+                 * @example 50
                  */
-                instructions: string;
+                amount: number;
                 /**
-                 * Format: date-time
-                 * @description Date of recipe
-                 * @example 2024-07-21T15:30:00Z
+                 * @description Units for the amount
+                 * @example ml
                  */
-                created_at?: string | null;
+                units: string;
                 /**
-                 * @description Recipe description
-                 * @example A refreshing blend of tequila, lime juice, and triple sec.
+                 * @description Indicates if the ingredient is optional
+                 * @example false
                  */
-                description?: string | null;
+                optional?: boolean;
                 /**
-                 * @description Source of the recipe, either URL or Book referece
-                 * @example https://example.com/margarita-recipe
+                 * @description Maximum amount of the ingredient
+                 * @example 60
                  */
-                source?: string | null;
+                amount_max?: number | null;
                 /**
-                 * @description Cocktail garnish
-                 * @example Lime wheel
+                 * @description Additional note related to the cocktail ingredient
+                 * @example Preferably blanco
                  */
-                garnish?: string | null;
-                /**
-                 * @description Total ABV of made cocktail
-                 * @example 12.5
-                 */
-                abv?: number | null;
-                /**
-                 * @description Short keywords to describe cocktail
-                 * @example [
-                 *       "refreshing",
-                 *       "citrus",
-                 *       "classic"
-                 *     ]
-                 */
-                tags?: string[];
-                /**
-                 * @description Glass type
-                 * @example Coupe
-                 */
-                glass?: string | null;
-                /**
-                 * @description Cocktail method
-                 * @example Shake
-                 */
-                method?: string | null;
-                /**
-                 * @description Required utensils
-                 * @example [
-                 *       "Shaker",
-                 *       "Strainer"
-                 *     ]
-                 */
-                utensils?: string[];
-                /** @description List of cocktail images */
-                images?: {
+                note?: string | null;
+                substitutes?: {
                     /**
-                     * Format: uri
-                     * @example https://example.com/image.jpg
-                     * @example /path/to/image.png
+                     * @description Name of the substitute ingredient
+                     * @example Mezcal
                      */
-                    uri: string;
-                    /** @description Control the representation of the image */
-                    sort?: number;
-                    /** @description Computed placeholder hash, like thumbhash, blurhash and similar */
-                    placeholder_hash?: string | null;
+                    name: string;
                     /**
-                     * @description Image copyright information
-                     * @example © 2024 Bar Assistant
-                     */
-                    copyright: string;
-                }[];
-                /** @description List of cocktail ingredients and substitutes */
-                ingredients?: {
-                    /**
-                     * @description The unique reference for an ingredient from `ingredients` property
-                     * @example tequila
-                     */
-                    _id: string;
-                    /**
-                     * @description Amount of the ingredient
+                     * @description Amount of the substitute ingredient
                      * @example 50
                      */
-                    amount: number;
+                    amount?: number | null;
                     /**
                      * @description Units for the amount
                      * @example ml
                      */
-                    units: string;
+                    units?: string | null;
                     /**
-                     * @description Indicates if the ingredient is optional
-                     * @example false
-                     */
-                    optional?: boolean;
-                    /**
-                     * @description Maximum amount of the ingredient
+                     * @description Maximum amount of the substitute ingredient
                      * @example 60
                      */
                     amount_max?: number | null;
-                    /**
-                     * @description Additional note related to the cocktail ingredient
-                     * @example Preferebly blanco
-                     */
-                    note?: string | null;
-                    substitutes?: {
-                        /**
-                         * @description The unique reference for an ingredient from `ingredients` property
-                         * @example mezcal
-                         */
-                        _id: string;
-                        /**
-                         * @description Amount of the substitute ingredient
-                         * @example 50
-                         */
-                        amount?: number | null;
-                        /**
-                         * @description Units for the amount
-                         * @example ml
-                         */
-                        units?: string | null;
-                        /**
-                         * @description Maximum amount of the substitute ingredient
-                         * @example 60
-                         */
-                        amount_max?: number | null;
-                    }[];
-                    /** @description Sort order for the ingredient */
-                    sort?: number;
                 }[];
-            };
-            /** @description List of ingredients */
-            ingredients: {
-                /**
-                 * @description The unique identifier for an ingredient, used as a refrence in cocktail ingredient list
-                 * @example tequila
-                 */
-                _id: string;
-                /** @example Tequila */
-                name: string;
-                /**
-                 * @description Ingredient ABV
-                 * @example 40
-                 */
-                strength?: number | null;
-                /**
-                 * @description Additional ingredient information
-                 * @example A Mexican spirit made from the blue agave plant.
-                 */
-                description?: string | null;
-                /**
-                 * @description Ingredient origin
-                 * @example Mexico
-                 */
-                origin?: string | null;
-                /**
-                 * @description Category ingredient belongs to
-                 * @example Spirit
-                 */
-                category?: string | null;
             }[];
         };
     };
@@ -4486,6 +5054,30 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Reached rate limit. */
+            429: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     logout: {
@@ -4499,6 +5091,13 @@ export interface operations {
         responses: {
             /** @description Successful response */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthenticated */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4520,19 +5119,17 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            200: {
+            201: {
                 headers: {
                     /** @description Max number of attempts. */
                     "x-ratelimit-limit"?: number;
                     /** @description Remaining number of attempts. */
                     "x-ratelimit-remaining"?: number;
+                    /** @description URL of the new resource */
+                    Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Profile"];
-                    };
-                };
+                content?: never;
             };
             /** @description Resource record not found. */
             404: {
@@ -4549,6 +5146,30 @@ export interface operations {
                     };
                 };
             };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Reached rate limit. */
+            429: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     passwordForgot: {
@@ -4561,8 +5182,11 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @example admin@example.com */
-                    email?: string;
+                    /**
+                     * Format: email
+                     * @example admin@example.com
+                     */
+                    email: string;
                 };
             };
         };
@@ -4574,9 +5198,26 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unable to send password reset link */
-            400: {
+            /** @description Request validation failed. */
+            422: {
                 headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Reached rate limit. */
+            429: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -4594,18 +5235,27 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @example token-from-email */
-                    token?: string;
-                    /** @example admin@example.com */
-                    email?: string;
-                    /** @example password */
-                    password?: string;
-                    /** @example password */
-                    password_confirmation?: string;
+                    token: string;
+                    /**
+                     * Format: email
+                     * @example admin@example.com
+                     */
+                    email: string;
+                    /**
+                     * Format: password
+                     * @example password
+                     */
+                    password: string;
+                    /**
+                     * Format: password
+                     * @example password
+                     */
+                    password_confirmation: string;
                 };
             };
         };
         responses: {
-            /** @description Password succssfully reset */
+            /** @description Password succesfully reset */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -4618,6 +5268,19 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
             };
         };
     };
@@ -4720,11 +5383,7 @@ export interface operations {
                     Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Bar"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -4942,6 +5601,65 @@ export interface operations {
             };
         };
     };
+    listBarMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserBasic"][];
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
     joinBar: {
         parameters: {
             query?: never;
@@ -4957,162 +5675,6 @@ export interface operations {
                 };
             };
         };
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Bar"];
-                    };
-                };
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    listBarMembership: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["BarMembership"];
-                    };
-                };
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    leaveBar: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    removeBarMembership: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-                /** @description Database id of a user */
-                userId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             /** @description Successful response */
             204: {
@@ -5395,6 +5957,380 @@ export interface operations {
             };
         };
     };
+    listBarInventoryIngredients: {
+        parameters: {
+            query?: {
+                /** @description Set current page number */
+                page?: number;
+                /** @description Set number of results per page */
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The data for the current page */
+                        data?: components["schemas"]["IngredientBasic"][];
+                        /** @description Links for pagination */
+                        links?: {
+                            /** @description Link to the first page */
+                            first?: string | null;
+                            /** @description Link to the last page */
+                            last?: string | null;
+                            /** @description Link to the previous page */
+                            prev?: string | null;
+                            /** @description Link to the next page */
+                            next?: string | null;
+                        };
+                        meta?: {
+                            /** @description The current page number */
+                            current_page?: number;
+                            /** @description The starting index of the current page */
+                            from?: number;
+                            /** @description The last page number */
+                            last_page?: number;
+                            links?: {
+                                /** @description The URL of the link */
+                                url?: string | null;
+                                /** @description The label of the link */
+                                label?: string | null;
+                                /** @description Whether the link is active */
+                                active?: boolean | null;
+                            }[];
+                            /** @description The path of the current page */
+                            path?: string;
+                            /** @description The number of items per page */
+                            per_page?: number;
+                            /** @description The ending index of the current page */
+                            to?: number;
+                            /** @description The total number of items */
+                            total?: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    batchStoreBarInventoryIngredients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ingredients?: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    batchDeleteBarInventoryIngredients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ingredients?: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    listBarInventoryCocktails: {
+        parameters: {
+            query?: {
+                /** @description Set current page number */
+                page?: number;
+                /** @description Set number of results per page */
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The data for the current page */
+                        data?: components["schemas"]["CocktailBasic"][];
+                        /** @description Links for pagination */
+                        links?: {
+                            /** @description Link to the first page */
+                            first?: string | null;
+                            /** @description Link to the last page */
+                            last?: string | null;
+                            /** @description Link to the previous page */
+                            prev?: string | null;
+                            /** @description Link to the next page */
+                            next?: string | null;
+                        };
+                        meta?: {
+                            /** @description The current page number */
+                            current_page?: number;
+                            /** @description The starting index of the current page */
+                            from?: number;
+                            /** @description The last page number */
+                            last_page?: number;
+                            links?: {
+                                /** @description The URL of the link */
+                                url?: string | null;
+                                /** @description The label of the link */
+                                label?: string | null;
+                                /** @description Whether the link is active */
+                                active?: boolean | null;
+                            }[];
+                            /** @description The path of the current page */
+                            path?: string;
+                            /** @description The number of items per page */
+                            per_page?: number;
+                            /** @description The ending index of the current page */
+                            to?: number;
+                            /** @description The total number of items */
+                            total?: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    recommendBarIngredients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IngredientRecommend"][];
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    extraIngredients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a bar */
+                id: number;
+                /** @description Database id or slug of an ingredient */
+                idOrSlug: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CocktailBasic"][];
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
     listCalculators: {
         parameters: {
             query?: never;
@@ -5447,11 +6383,7 @@ export interface operations {
                     Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Calculator"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -5546,19 +6478,11 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            200: {
+            204: {
                 headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Calculator"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -5713,7 +6637,7 @@ export interface operations {
                 page?: number;
                 /** @description Set number of results per page */
                 per_page?: number;
-                /** @description Filter by attributes. You can specify multiple matching filter values by passing a comma separated list of values. */
+                /** @description Filter by attributes. You can specify multiple matching filter values by passing a comma separated list of values. The `author` and `origin_bar` filters use a pipe separated list of values. */
                 filter?: {
                     /** @description Filter by cocktail ID(s) */
                     id?: string;
@@ -5725,6 +6649,10 @@ export interface operations {
                     tag_id?: string;
                     /** @description Filter by creator ID(s) */
                     created_user_id?: string;
+                    /** @description Filter by cocktail author name(s). Pipe separated list of author names. Exact match. */
+                    author?: string;
+                    /** @description Filter by origin bar name(s). Pipe separated list of origin bar names. Exact match. */
+                    origin_bar?: string;
                     /** @description Filter by glass ID(s) */
                     glass_id?: string;
                     /** @description Filter by cocktail method ID(s) */
@@ -5733,6 +6661,8 @@ export interface operations {
                     collection_id?: string;
                     /** @description Show only user favorites */
                     favorites?: boolean;
+                    /** @description Show only cocktails favorited by any of the given users. Comma separated list of user IDs */
+                    favorited_by_user?: string;
                     /** @description Show only cocktails on the user's shelf */
                     on_shelf?: boolean;
                     /** @description Show only cocktails on the bar shelf */
@@ -5755,8 +6685,16 @@ export interface operations {
                     abv_min?: number;
                     /** @description Filter by less than or equal ABV */
                     abv_max?: number;
+                    /** @description Filter by greater than or equal recipe year */
+                    year_min?: number;
+                    /** @description Filter by less than or equal recipe year */
+                    year_max?: number;
                     /** @description Show only cocktails whose main ingredient is in the given list. Comma separated list of ingredient IDs */
                     main_ingredient_id?: string;
+                    /** @description Show only cocktails that contain this ingredient. Comma separated list of ingredient IDs */
+                    ingredient_id?: string;
+                    /** @description Show only cocktails that contain this substitute. Comma separated list of ingredient IDs */
+                    ingredient_substitute_id?: string;
                     /** @description Filter by total number of ingredients */
                     total_ingredients?: number;
                     /** @description Filter by total number of missing ingredients */
@@ -5767,8 +6705,10 @@ export interface operations {
                     specific_ingredients?: string;
                     /** @description Show cocktails that do not contain given ingredient ID(s) */
                     ignore_ingredients?: string;
+                    /** @description Show only cocktails that bar can't make */
+                    locked_bar_cocktails?: boolean;
                 };
-                /** @description Sort by attributes. Available attributes: `name`, `created_at`, `average_rating`, `user_rating`, `abv`, `total_ingredients`, `missing_ingredients`, `missing_bar_ingredients`, `favorited_at`, `random`. */
+                /** @description Sort by attributes. Available attributes: `name`, `created_at`, `average_rating`, `user_rating`, `abv`, `year`, `total_ingredients`, `reviews_count`, `missing_ingredients`, `missing_bar_ingredients`, `favorited_at`, `random`. */
                 sort?: string;
                 /** @description Include additional relationships. Available relations: `glass`, `method`, `user`, `navigation`, `utensils`, `createdUser`, `updatedUser`, `images`, `tags`, `ingredients.ingredient`, `ratings`. */
                 include?: string;
@@ -5829,6 +6769,14 @@ export interface operations {
                             to?: number;
                             /** @description The total number of items */
                             total?: number;
+                            filters?: {
+                                authors: {
+                                    name: string;
+                                }[];
+                                origin_bars: {
+                                    name: string;
+                                }[];
+                            };
                         };
                     };
                 };
@@ -5873,11 +6821,7 @@ export interface operations {
                     Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Cocktail"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -6416,11 +7360,7 @@ export interface operations {
                     Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Cocktail"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -6530,6 +7470,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
         };
     };
     saveCocktailMethod: {
@@ -6551,15 +7506,15 @@ export interface operations {
             /** @description Successful response */
             201: {
                 headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
                     /** @description URL of the new resource */
                     Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["CocktailMethod"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -6574,6 +7529,19 @@ export interface operations {
                     "application/json": {
                         data?: components["schemas"]["APIError"];
                     };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
                 };
             };
         };
@@ -6654,7 +7622,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            200: {
+            204: {
                 headers: {
                     /** @description Max number of attempts. */
                     "x-ratelimit-limit"?: number;
@@ -6662,11 +7630,7 @@ export interface operations {
                     "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["CocktailMethod"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -6698,6 +7662,19 @@ export interface operations {
                     };
                 };
             };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
         };
     };
     deleteCocktailMethod: {
@@ -6715,6 +7692,10 @@ export interface operations {
             /** @description Successful response */
             204: {
                 headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -6814,11 +7795,7 @@ export interface operations {
                     Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Collection"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -6972,19 +7949,11 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            200: {
+            204: {
                 headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Collection"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -7088,66 +8057,14 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            200: {
+            204: {
                 headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Collection"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    showPublicCocktail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Public cocktail id */
-                public_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["CocktailExplore"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
                 headers: {
                     /** @description Max number of attempts. */
                     "x-ratelimit-limit"?: number;
@@ -7203,19 +8120,11 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            200: {
+            202: {
                 headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Export"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -7440,6 +8349,115 @@ export interface operations {
                     };
                 };
             };
+            /** @description LLM provider failed to return a structured ingredient response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+        };
+    };
+    completeIngredientTasteDescriptors: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Id or slug of the ingredient to classify
+                     * @example vodka
+                     */
+                    ingredient_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GeneratedIngredientTasteDescriptorsResource"];
+                    };
+                };
+            };
+            /** @description LLM provider failed to classify the ingredient taste descriptors */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
         };
     };
     completeCocktailTags: {
@@ -7477,6 +8495,56 @@ export interface operations {
                     "application/json": {
                         data: components["schemas"]["GeneratedCocktailTagsResource"];
                     };
+                };
+            };
+            /** @description LLM provider failed to return a structured tags response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
                 };
             };
         };
@@ -7518,6 +8586,300 @@ export interface operations {
                     };
                 };
             };
+            /** @description LLM provider failed to parse the recipe text */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+        };
+    };
+    generateCocktailImage: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Id or slug of the cocktail to generate an image for
+                     * @example negroni
+                     */
+                    cocktail_id: string;
+                    /**
+                     * @description Optional predefined backend style identifier for the generated image
+                     * @example editorial
+                     * @enum {string|null}
+                     */
+                    style?: "editorial" | "vintage" | "moody" | "illustration" | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Image"];
+                    };
+                };
+            };
+            /** @description Image AI provider not configured */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Image AI provider failed to generate or upload the image */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    generateIngredientImage: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Id or slug of the ingredient to generate an image for
+                     * @example vodka
+                     */
+                    ingredient_id: string;
+                    /**
+                     * @description Optional visual style hint for the generated image
+                     * @example editorial studio photo
+                     */
+                    style?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Image"];
+                    };
+                };
+            };
+            /** @description Image AI provider not configured */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Image AI provider failed to generate or upload the image */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    identifyShelfFromPhoto: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @description One or more photos of the bar shelf */
+                    images: (string | Blob)[];
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShelfPhotoResultResource"];
+                    };
+                };
+            };
+            /** @description Failed to process the uploaded images or the AI provider failed to analyze the shelf photo */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
         };
     };
     listGlassware: {
@@ -7554,6 +8916,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
         };
     };
     saveGlassware: {
@@ -7575,15 +8952,15 @@ export interface operations {
             /** @description Successful response */
             201: {
                 headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
                     /** @description URL of the new resource */
                     Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Glass"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -7598,6 +8975,19 @@ export interface operations {
                     "application/json": {
                         data?: components["schemas"]["APIError"];
                     };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
                 };
             };
         };
@@ -7678,67 +9068,12 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Glass"];
-                    };
-                };
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    deleteGlassware: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
             204: {
                 headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -7773,24 +9108,8 @@ export interface operations {
                     };
                 };
             };
-        };
-    };
-    listImages: {
-        parameters: {
-            query?: {
-                /** @description Set current page number */
-                page?: number;
-                /** @description Set number of results per page */
-                per_page?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
+            /** @description Request validation failed. */
+            422: {
                 headers: {
                     /** @description Max number of attempts. */
                     "x-ratelimit-limit"?: number;
@@ -7799,46 +9118,33 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @description The data for the current page */
-                        data?: components["schemas"]["Image"][];
-                        /** @description Links for pagination */
-                        links?: {
-                            /** @description Link to the first page */
-                            first?: string | null;
-                            /** @description Link to the last page */
-                            last?: string | null;
-                            /** @description Link to the previous page */
-                            prev?: string | null;
-                            /** @description Link to the next page */
-                            next?: string | null;
-                        };
-                        meta?: {
-                            /** @description The current page number */
-                            current_page?: number;
-                            /** @description The starting index of the current page */
-                            from?: number;
-                            /** @description The last page number */
-                            last_page?: number;
-                            links?: {
-                                /** @description The URL of the link */
-                                url?: string | null;
-                                /** @description The label of the link */
-                                label?: string | null;
-                                /** @description Whether the link is active */
-                                active?: boolean | null;
-                            }[];
-                            /** @description The path of the current page */
-                            path?: string;
-                            /** @description The number of items per page */
-                            per_page?: number;
-                            /** @description The ending index of the current page */
-                            to?: number;
-                            /** @description The total number of items */
-                            total?: number;
-                        };
-                    };
+                    "application/json": components["schemas"]["ValidationError"];
                 };
+            };
+        };
+    };
+    deleteGlassware: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -7867,38 +9173,6 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    uploadImage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    images: components["schemas"]["ImageRequest"][];
-                };
-            };
-        };
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Image"][];
                     };
                 };
             };
@@ -7948,54 +9222,6 @@ export interface operations {
             };
             /** @description Resource record not found. */
             404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    updateImage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["ImageRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Image"];
-                    };
-                };
-            };
-            /** @description You are not authorized for this action. */
-            403: {
                 headers: {
                     /** @description Max number of attempts. */
                     "x-ratelimit-limit"?: number;
@@ -8062,6 +9288,38 @@ export interface operations {
             };
         };
     };
+    uploadImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    images: components["schemas"]["ImageRequest"][];
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Image"][];
+                    };
+                };
+            };
+        };
+    };
     getImageThumbnail: {
         parameters: {
             query?: never;
@@ -8084,7 +9342,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "image/jpg": string;
+                    "image/jpg": string | Blob;
                 };
             };
             /** @description Resource record not found. */
@@ -8126,19 +9384,13 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            200: {
+            201: {
                 headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
+                    /** @description URL of the new resource */
+                    Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Cocktail"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -8201,14 +9453,12 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            /** @example draft2 */
+                            /** @example schema4 */
                             schema_version: string;
-                            schema: components["schemas"]["cocktail-02.schema"];
+                            schema: components["schemas"]["cocktail-04.schema"];
                             scraper_meta: {
-                                _id: string;
+                                ingredient_name: string;
                                 source: string;
-                                /** @description The HTML content of the scraped page, if available. */
-                                html_content?: string | null;
                             }[];
                         };
                     };
@@ -8249,7 +9499,7 @@ export interface operations {
                      * Format: binary
                      * @description CSV file
                      */
-                    source: string;
+                    source: string | Blob;
                 };
             };
         };
@@ -8293,8 +9543,17 @@ export interface operations {
                     name?: string;
                     /** @description Filter by ingredient name(s) (exact match) */
                     name_exact?: string;
-                    /** @description Filter by ingredient origin */
+                    /** @description Filter by ingredient origin name(s). Comma separated list of origin names. Exact match. */
                     origin?: string;
+                    /** @description Filter by ingredient distillery name(s). Comma separated list of distillery names. Exact match. */
+                    distillery?: string;
+                    /** @description Filter by attached taste descriptor name(s). Comma separated list of descriptor names. Case-insensitive match. */
+                    taste_descriptor?: string;
+                    /**
+                     * @description How to combine multiple `taste_descriptor` values. `any` (default) matches ingredients with at least one of the given descriptors, `all` matches ingredients that have every given descriptor.
+                     * @enum {string}
+                     */
+                    taste_descriptor_match?: "any" | "all";
                     /** @description Filter by user(s) who created the ingredient */
                     created_user_id?: string;
                     /** @description Show only ingredients that are on the shopping list */
@@ -8313,6 +9572,18 @@ export interface operations {
                      * @description Show only ingredients with strength less than or equal to given value
                      */
                     strength_max?: number;
+                    /**
+                     * Format: float
+                     * @description Show only ingredients the requesting member has rated greater than or equal to given value
+                     */
+                    user_rating_min?: number;
+                    /**
+                     * Format: float
+                     * @description Show only ingredients with an average rating greater than or equal to given value
+                     */
+                    average_rating_min?: number;
+                    /** @description Show only ingredients with a review recommendation in the given comma separated list of `avoid`, `decent`, `recommend` */
+                    review_recommendation?: string;
                     /** @description Show only ingredients that are used as main ingredients in cocktails */
                     main_ingredients?: boolean;
                     /** @description Show only ingredients that can be made with other ingredients */
@@ -8383,6 +9654,19 @@ export interface operations {
                             to?: number;
                             /** @description The total number of items */
                             total?: number;
+                            filters?: {
+                                origins: {
+                                    name: string;
+                                }[];
+                                distilleries: {
+                                    name: string;
+                                }[];
+                                taste_descriptors?: {
+                                    name: string;
+                                    /** @enum {string} */
+                                    group?: "taste" | "family" | "flavor" | "mouthfeel" | "body" | "finish" | "profile";
+                                }[];
+                            };
                         };
                     };
                 };
@@ -8427,11 +9711,7 @@ export interface operations {
                     Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Ingredient"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -8526,19 +9806,11 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            200: {
+            204: {
                 headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Ingredient"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -8590,65 +9862,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    extraIngredients: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["CocktailBasic"][];
-                    };
-                };
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -8882,6 +10095,68 @@ export interface operations {
             };
         };
     };
+    showSimilarIngredients: {
+        parameters: {
+            query?: {
+                /** @description Maximum number of similar ingredients to return */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Database id or slug of a resource */
+                idOrSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IngredientBasic"][];
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
     showIngredientTree: {
         parameters: {
             query?: never;
@@ -8936,6 +10211,1397 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    rateIngredient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Rating value on a 0.5 step (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0) */
+                    rating?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    deleteIngredientRating: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    listIngredientReviews: {
+        parameters: {
+            query?: {
+                /** @description Set current page number */
+                page?: number;
+                /** @description Set number of results per page */
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The data for the current page */
+                        data?: components["schemas"]["IngredientReview"][];
+                        /** @description Links for pagination */
+                        links?: {
+                            /** @description Link to the first page */
+                            first?: string | null;
+                            /** @description Link to the last page */
+                            last?: string | null;
+                            /** @description Link to the previous page */
+                            prev?: string | null;
+                            /** @description Link to the next page */
+                            next?: string | null;
+                        };
+                        meta?: {
+                            /** @description The current page number */
+                            current_page?: number;
+                            /** @description The starting index of the current page */
+                            from?: number;
+                            /** @description The last page number */
+                            last_page?: number;
+                            links?: {
+                                /** @description The URL of the link */
+                                url?: string | null;
+                                /** @description The label of the link */
+                                label?: string | null;
+                                /** @description Whether the link is active */
+                                active?: boolean | null;
+                            }[];
+                            /** @description The path of the current page */
+                            path?: string;
+                            /** @description The number of items per page */
+                            per_page?: number;
+                            /** @description The ending index of the current page */
+                            to?: number;
+                            /** @description The total number of items */
+                            total?: number;
+                        };
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    saveIngredientReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngredientReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    updateIngredientReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+                /** @description Database id of a review */
+                reviewId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngredientReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IngredientReview"];
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    deleteIngredientReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+                /** @description Database id of a review */
+                reviewId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    listMembers: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["User"][];
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    saveMember: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            201: {
+                headers: {
+                    /** @description URL of the new resource */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+        };
+    };
+    showMember: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["User"];
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    updateMember: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMemberRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+        };
+    };
+    removeMember: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    listMemberInventories: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MemberInventory"][];
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    createMemberInventory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Back Bar */
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            201: {
+                headers: {
+                    /** @description URL of the inventories collection */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    deleteMemberInventory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+                inventoryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    updateMemberInventory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+                inventoryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Back Bar */
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    listMemberInventoryIngredients: {
+        parameters: {
+            query?: {
+                /** @description Set current page number */
+                page?: number;
+                /** @description Set number of results per page */
+                per_page?: number;
+            };
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+                inventoryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The data for the current page */
+                        data?: components["schemas"]["IngredientBasic"][];
+                        /** @description Links for pagination */
+                        links?: {
+                            /** @description Link to the first page */
+                            first?: string | null;
+                            /** @description Link to the last page */
+                            last?: string | null;
+                            /** @description Link to the previous page */
+                            prev?: string | null;
+                            /** @description Link to the next page */
+                            next?: string | null;
+                        };
+                        meta?: {
+                            /** @description The current page number */
+                            current_page?: number;
+                            /** @description The starting index of the current page */
+                            from?: number;
+                            /** @description The last page number */
+                            last_page?: number;
+                            links?: {
+                                /** @description The URL of the link */
+                                url?: string | null;
+                                /** @description The label of the link */
+                                label?: string | null;
+                                /** @description Whether the link is active */
+                                active?: boolean | null;
+                            }[];
+                            /** @description The path of the current page */
+                            path?: string;
+                            /** @description The number of items per page */
+                            per_page?: number;
+                            /** @description The ending index of the current page */
+                            to?: number;
+                            /** @description The total number of items */
+                            total?: number;
+                        };
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    batchStoreMemberInventoryIngredients: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+                inventoryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ingredients?: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    batchDeleteMemberInventoryIngredients: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+                inventoryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ingredients?: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    listMemberInventoryCocktails: {
+        parameters: {
+            query?: {
+                /** @description Set current page number */
+                page?: number;
+                /** @description Set number of results per page */
+                per_page?: number;
+            };
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+                inventoryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The data for the current page */
+                        data?: components["schemas"]["CocktailBasic"][];
+                        /** @description Links for pagination */
+                        links?: {
+                            /** @description Link to the first page */
+                            first?: string | null;
+                            /** @description Link to the last page */
+                            last?: string | null;
+                            /** @description Link to the previous page */
+                            prev?: string | null;
+                            /** @description Link to the next page */
+                            next?: string | null;
+                        };
+                        meta?: {
+                            /** @description The current page number */
+                            current_page?: number;
+                            /** @description The starting index of the current page */
+                            from?: number;
+                            /** @description The last page number */
+                            last_page?: number;
+                            links?: {
+                                /** @description The URL of the link */
+                                url?: string | null;
+                                /** @description The label of the link */
+                                label?: string | null;
+                                /** @description Whether the link is active */
+                                active?: boolean | null;
+                            }[];
+                            /** @description The path of the current page */
+                            path?: string;
+                            /** @description The number of items per page */
+                            per_page?: number;
+                            /** @description The ending index of the current page */
+                            to?: number;
+                            /** @description The total number of items */
+                            total?: number;
+                        };
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    recommendMemberInventoryIngredients: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+                inventoryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IngredientRecommend"][];
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    listUserFavoriteCocktails: {
+        parameters: {
+            query?: {
+                /** @description Set current page number */
+                page?: number;
+                /** @description Set number of results per page */
+                per_page?: number;
+            };
+            header?: {
+                /** @description Database id of a bar. */
+                "Bar-Assistant-Bar-Id"?: number;
+            };
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The data for the current page */
+                        data?: components["schemas"]["CocktailBasic"][];
+                        /** @description Links for pagination */
+                        links?: {
+                            /** @description Link to the first page */
+                            first?: string | null;
+                            /** @description Link to the last page */
+                            last?: string | null;
+                            /** @description Link to the previous page */
+                            prev?: string | null;
+                            /** @description Link to the next page */
+                            next?: string | null;
+                        };
+                        meta?: {
+                            /** @description The current page number */
+                            current_page?: number;
+                            /** @description The starting index of the current page */
+                            from?: number;
+                            /** @description The last page number */
+                            last_page?: number;
+                            links?: {
+                                /** @description The URL of the link */
+                                url?: string | null;
+                                /** @description The label of the link */
+                                label?: string | null;
+                                /** @description Whether the link is active */
+                                active?: boolean | null;
+                            }[];
+                            /** @description The path of the current page */
+                            path?: string;
+                            /** @description The number of items per page */
+                            per_page?: number;
+                            /** @description The ending index of the current page */
+                            to?: number;
+                            /** @description The total number of items */
+                            total?: number;
+                        };
                     };
                 };
             };
@@ -9018,50 +11684,6 @@ export interface operations {
             };
             /** @description You are not authorized for this action. */
             403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    publicMenu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Bar database slug */
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["MenuPublic"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
                 headers: {
                     /** @description Max number of attempts. */
                     "x-ratelimit-limit"?: number;
@@ -9524,11 +12146,7 @@ export interface operations {
                     Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PriceCategory"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -9623,19 +12241,11 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            200: {
+            204: {
                 headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PriceCategory"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -9744,8 +12354,8 @@ export interface operations {
                     };
                 };
             };
-            /** @description Resource record not found. */
-            404: {
+            /** @description You are not authorized for this action. */
+            403: {
                 headers: {
                     /** @description Max number of attempts. */
                     "x-ratelimit-limit"?: number;
@@ -9775,15 +12385,15 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            201: {
+            204: {
                 headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Profile"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -9798,6 +12408,155 @@ export interface operations {
                     "application/json": {
                         data?: components["schemas"]["APIError"];
                     };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+        };
+    };
+    deleteProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
                 };
             };
         };
@@ -9817,6 +12576,10 @@ export interface operations {
             /** @description Successful response */
             204: {
                 headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -9919,8 +12682,24 @@ export interface operations {
                     method?: string;
                     /** @description Show only cocktails on the bar shelf */
                     bar_shelf?: boolean;
+                    /** @description Filter by shared collection ID(s), comma-separated */
+                    collection_id?: string;
                     /** @description Filter by greater than or equal ABV. Use >=, >, <=, < operators (e.g., `filter[abv]=>=20` to get cocktails with ABV greater than or equal to 20). */
                     abv?: number;
+                    /** @description Filter by minimum ABV, inclusive */
+                    abv_min?: number;
+                    /** @description Filter by maximum ABV, inclusive */
+                    abv_max?: number;
+                    /** @description Filter by minimum average member rating, inclusive */
+                    average_rating_min?: number;
+                    /** @description Filter by exact tag ID(s), comma-separated */
+                    tag_id?: string;
+                    /** @description Filter by exact glass type ID(s), comma-separated */
+                    glass_id?: string;
+                    /** @description Filter by exact cocktail method ID(s), comma-separated */
+                    cocktail_method_id?: string;
+                    /** @description Filter by minimum total ingredient count, inclusive */
+                    total_ingredients?: number;
                 };
                 /** @description Sort by attributes. Available attributes: `name`, `created_at`, `abv`, `random`. */
                 sort?: string;
@@ -9986,6 +12765,18 @@ export interface operations {
                                     id?: number;
                                     name?: string;
                                 }[];
+                                tags: {
+                                    id?: number;
+                                    name?: string;
+                                }[];
+                                glasses: {
+                                    id?: number;
+                                    name?: string;
+                                }[];
+                                methods: {
+                                    id?: number;
+                                    name?: string;
+                                }[];
                             };
                         };
                     };
@@ -10015,8 +12806,52 @@ export interface operations {
             path: {
                 /** @description Database id of bar */
                 slugOrId: string;
-                /** @description Cocktail slug */
+                /** @description Cocktail slug or public ID */
                 cocktailSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PublicCocktailResource"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    showPublicCocktail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Public ID of cocktail */
+                publicId: string;
             };
             cookie?: never;
         };
@@ -10111,6 +12946,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description Rating value on a 0.5 step (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0) */
                     rating?: number;
                 };
             };
@@ -10265,6 +13101,238 @@ export interface operations {
             };
         };
     };
+    listCocktailReviews: {
+        parameters: {
+            query?: {
+                /** @description Set current page number */
+                page?: number;
+                /** @description Set number of results per page */
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The data for the current page */
+                        data?: components["schemas"]["Review"][];
+                        /** @description Links for pagination */
+                        links?: {
+                            /** @description Link to the first page */
+                            first?: string | null;
+                            /** @description Link to the last page */
+                            last?: string | null;
+                            /** @description Link to the previous page */
+                            prev?: string | null;
+                            /** @description Link to the next page */
+                            next?: string | null;
+                        };
+                        meta?: {
+                            /** @description The current page number */
+                            current_page?: number;
+                            /** @description The starting index of the current page */
+                            from?: number;
+                            /** @description The last page number */
+                            last_page?: number;
+                            links?: {
+                                /** @description The URL of the link */
+                                url?: string | null;
+                                /** @description The label of the link */
+                                label?: string | null;
+                                /** @description Whether the link is active */
+                                active?: boolean | null;
+                            }[];
+                            /** @description The path of the current page */
+                            path?: string;
+                            /** @description The number of items per page */
+                            per_page?: number;
+                            /** @description The ending index of the current page */
+                            to?: number;
+                            /** @description The total number of items */
+                            total?: number;
+                        };
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    saveCocktailReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            201: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description A review for this cocktail already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+        };
+    };
+    deleteCocktailReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+                /** @description Database id of a review */
+                reviewId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
     ssoRedirect: {
         parameters: {
             query?: never;
@@ -10280,6 +13348,8 @@ export interface operations {
             /** @description Redirect response */
             302: {
                 headers: {
+                    /** @description SSO provider authorization URL */
+                    Location?: string;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -10410,720 +13480,6 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["ServerVersion"];
-                    };
-                };
-            };
-        };
-    };
-    listUserIngredients: {
-        parameters: {
-            query?: {
-                /** @description Set current page number */
-                page?: number;
-                /** @description Set number of results per page */
-                per_page?: number;
-            };
-            header?: {
-                /** @description Database id of a bar. */
-                "Bar-Assistant-Bar-Id"?: number;
-            };
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description The data for the current page */
-                        data?: components["schemas"]["IngredientBasic"][];
-                        /** @description Links for pagination */
-                        links?: {
-                            /** @description Link to the first page */
-                            first?: string | null;
-                            /** @description Link to the last page */
-                            last?: string | null;
-                            /** @description Link to the previous page */
-                            prev?: string | null;
-                            /** @description Link to the next page */
-                            next?: string | null;
-                        };
-                        meta?: {
-                            /** @description The current page number */
-                            current_page?: number;
-                            /** @description The starting index of the current page */
-                            from?: number;
-                            /** @description The last page number */
-                            last_page?: number;
-                            links?: {
-                                /** @description The URL of the link */
-                                url?: string | null;
-                                /** @description The label of the link */
-                                label?: string | null;
-                                /** @description Whether the link is active */
-                                active?: boolean | null;
-                            }[];
-                            /** @description The path of the current page */
-                            path?: string;
-                            /** @description The number of items per page */
-                            per_page?: number;
-                            /** @description The ending index of the current page */
-                            to?: number;
-                            /** @description The total number of items */
-                            total?: number;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    listUserShelfCocktails: {
-        parameters: {
-            query?: {
-                /** @description Set current page number */
-                page?: number;
-                /** @description Set number of results per page */
-                per_page?: number;
-            };
-            header?: {
-                /** @description Database id of a bar. */
-                "Bar-Assistant-Bar-Id"?: number;
-            };
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description The data for the current page */
-                        data?: components["schemas"]["CocktailBasic"][];
-                        /** @description Links for pagination */
-                        links?: {
-                            /** @description Link to the first page */
-                            first?: string | null;
-                            /** @description Link to the last page */
-                            last?: string | null;
-                            /** @description Link to the previous page */
-                            prev?: string | null;
-                            /** @description Link to the next page */
-                            next?: string | null;
-                        };
-                        meta?: {
-                            /** @description The current page number */
-                            current_page?: number;
-                            /** @description The starting index of the current page */
-                            from?: number;
-                            /** @description The last page number */
-                            last_page?: number;
-                            links?: {
-                                /** @description The URL of the link */
-                                url?: string | null;
-                                /** @description The label of the link */
-                                label?: string | null;
-                                /** @description Whether the link is active */
-                                active?: boolean | null;
-                            }[];
-                            /** @description The path of the current page */
-                            path?: string;
-                            /** @description The number of items per page */
-                            per_page?: number;
-                            /** @description The ending index of the current page */
-                            to?: number;
-                            /** @description The total number of items */
-                            total?: number;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    listUserFavoriteCocktails: {
-        parameters: {
-            query?: {
-                /** @description Set current page number */
-                page?: number;
-                /** @description Set number of results per page */
-                per_page?: number;
-            };
-            header?: {
-                /** @description Database id of a bar. */
-                "Bar-Assistant-Bar-Id"?: number;
-            };
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description The data for the current page */
-                        data?: components["schemas"]["CocktailBasic"][];
-                        /** @description Links for pagination */
-                        links?: {
-                            /** @description Link to the first page */
-                            first?: string | null;
-                            /** @description Link to the last page */
-                            last?: string | null;
-                            /** @description Link to the previous page */
-                            prev?: string | null;
-                            /** @description Link to the next page */
-                            next?: string | null;
-                        };
-                        meta?: {
-                            /** @description The current page number */
-                            current_page?: number;
-                            /** @description The starting index of the current page */
-                            from?: number;
-                            /** @description The last page number */
-                            last_page?: number;
-                            links?: {
-                                /** @description The URL of the link */
-                                url?: string | null;
-                                /** @description The label of the link */
-                                label?: string | null;
-                                /** @description Whether the link is active */
-                                active?: boolean | null;
-                            }[];
-                            /** @description The path of the current page */
-                            path?: string;
-                            /** @description The number of items per page */
-                            per_page?: number;
-                            /** @description The ending index of the current page */
-                            to?: number;
-                            /** @description The total number of items */
-                            total?: number;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    batchStoreUserIngredients: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Database id of a bar. */
-                "Bar-Assistant-Bar-Id"?: number;
-            };
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    ingredients?: number[];
-                };
-            };
-        };
-        responses: {
-            /** @description Successful response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    batchDeleteUserIngredients: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Database id of a bar. */
-                "Bar-Assistant-Bar-Id"?: number;
-            };
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    ingredients?: number[];
-                };
-            };
-        };
-        responses: {
-            /** @description Successful response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    recommendIngredients: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Database id of a bar. */
-                "Bar-Assistant-Bar-Id"?: number;
-            };
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["IngredientRecommend"][];
-                    };
-                };
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    listBarShelfIngredients: {
-        parameters: {
-            query?: {
-                /** @description Set current page number */
-                page?: number;
-                /** @description Set number of results per page */
-                per_page?: number;
-            };
-            header?: never;
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description The data for the current page */
-                        data?: components["schemas"]["IngredientBasic"][];
-                        /** @description Links for pagination */
-                        links?: {
-                            /** @description Link to the first page */
-                            first?: string | null;
-                            /** @description Link to the last page */
-                            last?: string | null;
-                            /** @description Link to the previous page */
-                            prev?: string | null;
-                            /** @description Link to the next page */
-                            next?: string | null;
-                        };
-                        meta?: {
-                            /** @description The current page number */
-                            current_page?: number;
-                            /** @description The starting index of the current page */
-                            from?: number;
-                            /** @description The last page number */
-                            last_page?: number;
-                            links?: {
-                                /** @description The URL of the link */
-                                url?: string | null;
-                                /** @description The label of the link */
-                                label?: string | null;
-                                /** @description Whether the link is active */
-                                active?: boolean | null;
-                            }[];
-                            /** @description The path of the current page */
-                            path?: string;
-                            /** @description The number of items per page */
-                            per_page?: number;
-                            /** @description The ending index of the current page */
-                            to?: number;
-                            /** @description The total number of items */
-                            total?: number;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    batchStoreBarShelfIngredients: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    ingredients?: number[];
-                };
-            };
-        };
-        responses: {
-            /** @description Successful response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    batchDeleteBarShelfIngredients: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    ingredients?: number[];
-                };
-            };
-        };
-        responses: {
-            /** @description Successful response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    listBarShelfCocktails: {
-        parameters: {
-            query?: {
-                /** @description Set current page number */
-                page?: number;
-                /** @description Set number of results per page */
-                per_page?: number;
-            };
-            header?: never;
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description The data for the current page */
-                        data?: components["schemas"]["CocktailBasic"][];
-                        /** @description Links for pagination */
-                        links?: {
-                            /** @description Link to the first page */
-                            first?: string | null;
-                            /** @description Link to the last page */
-                            last?: string | null;
-                            /** @description Link to the previous page */
-                            prev?: string | null;
-                            /** @description Link to the next page */
-                            next?: string | null;
-                        };
-                        meta?: {
-                            /** @description The current page number */
-                            current_page?: number;
-                            /** @description The starting index of the current page */
-                            from?: number;
-                            /** @description The last page number */
-                            last_page?: number;
-                            links?: {
-                                /** @description The URL of the link */
-                                url?: string | null;
-                                /** @description The label of the link */
-                                label?: string | null;
-                                /** @description Whether the link is active */
-                                active?: boolean | null;
-                            }[];
-                            /** @description The path of the current page */
-                            path?: string;
-                            /** @description The number of items per page */
-                            per_page?: number;
-                            /** @description The ending index of the current page */
-                            to?: number;
-                            /** @description The total number of items */
-                            total?: number;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    recommendBarIngredients: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["IngredientRecommend"][];
-                    };
-                };
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
                     };
                 };
             };
@@ -11351,7 +13707,7 @@ export interface operations {
             };
         };
     };
-    showBarStats: {
+    getMemberTaste: {
         parameters: {
             query?: never;
             header?: never;
@@ -11374,7 +13730,184 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["BarStats"];
+                        data: components["schemas"]["UserTasteProfile"];
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    getBarTotals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BarTotalStatsResource"];
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    getBarIngredientDistribution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BarIngredientDistributionResource"];
+                    };
+                };
+            };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+        };
+    };
+    getBarTopRated: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Database id of a resource */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BarTopStatsResource"];
                     };
                 };
             };
@@ -11532,6 +14065,36 @@ export interface operations {
                     };
                 };
             };
+            /** @description You are not authorized for this action. */
+            403: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
         };
     };
     saveTag: {
@@ -11557,11 +14120,7 @@ export interface operations {
                     Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Tag"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -11576,6 +14135,34 @@ export interface operations {
                     "application/json": {
                         data?: components["schemas"]["APIError"];
                     };
+                };
+            };
+            /** @description Resource record not found. */
+            404: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["APIError"];
+                    };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
                 };
             };
         };
@@ -11656,19 +14243,11 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            200: {
+            204: {
                 headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Tag"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {
@@ -11698,6 +14277,19 @@ export interface operations {
                     "application/json": {
                         data?: components["schemas"]["APIError"];
                     };
+                };
+            };
+            /** @description Request validation failed. */
+            422: {
+                headers: {
+                    /** @description Max number of attempts. */
+                    "x-ratelimit-limit"?: number;
+                    /** @description Remaining number of attempts. */
+                    "x-ratelimit-remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
                 };
             };
         };
@@ -11753,9 +14345,20 @@ export interface operations {
             };
         };
     };
-    listUsers: {
+    listTasteDescriptors: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Filter descriptors by attributes. */
+                filter?: {
+                    /** @description Filter by descriptor name (case-insensitive partial match) */
+                    name?: string;
+                    /**
+                     * @description Filter by taxonomy group
+                     * @enum {string}
+                     */
+                    group?: "taste" | "family" | "flavor" | "mouthfeel" | "body" | "finish" | "profile";
+                };
+            };
             header?: {
                 /** @description Database id of a bar. */
                 "Bar-Assistant-Bar-Id"?: number;
@@ -11776,222 +14379,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["User"][];
-                    };
-                };
-            };
-        };
-    };
-    saveUser: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Database id of a bar. */
-                "Bar-Assistant-Bar-Id"?: number;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful response */
-            201: {
-                headers: {
-                    /** @description URL of the new resource */
-                    Location?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["User"];
+                        data?: components["schemas"]["TasteDescriptor"][];
                     };
                 };
             };
             /** @description You are not authorized for this action. */
             403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    showUser: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Database id of a bar. */
-                "Bar-Assistant-Bar-Id"?: number;
-            };
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["User"];
-                    };
-                };
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    updateUser: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Database id of a bar. */
-                "Bar-Assistant-Bar-Id"?: number;
-            };
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["User"];
-                    };
-                };
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-        };
-    };
-    deleteUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Database id of a resource */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description You are not authorized for this action. */
-            403: {
-                headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["APIError"];
-                    };
-                };
-            };
-            /** @description Resource record not found. */
-            404: {
                 headers: {
                     /** @description Max number of attempts. */
                     "x-ratelimit-limit"?: number;
@@ -12158,19 +14551,11 @@ export interface operations {
         };
         responses: {
             /** @description Successful response */
-            200: {
+            204: {
                 headers: {
-                    /** @description Max number of attempts. */
-                    "x-ratelimit-limit"?: number;
-                    /** @description Remaining number of attempts. */
-                    "x-ratelimit-remaining"?: number;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Utensil"];
-                    };
-                };
+                content?: never;
             };
             /** @description You are not authorized for this action. */
             403: {

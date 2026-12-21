@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { VitePWA } from 'vite-plugin-pwa'
+import { ManifestOptions, VitePWA } from 'vite-plugin-pwa'
 
 const manifest = {
     name: 'Bar Assistant',
@@ -47,7 +47,7 @@ const manifest = {
             "type": "image/png"
         }
     ]
-};
+} as ManifestOptions;
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -62,7 +62,9 @@ export default defineConfig({
         }
     }), VitePWA({
         workbox: {
-            navigateFallbackDenylist: [/^\/bar/]
+            // config.js is generated at runtime, never precache it
+            globIgnores: ["**/config.js"],
+            navigateFallbackDenylist: [/^\/bar(\/|$)/, /^\/api(\/|$)/, /^\/search(\/|$)/]
         },
         manifest: manifest,
         registerType: 'autoUpdate',

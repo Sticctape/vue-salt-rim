@@ -1,49 +1,64 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRoute } from 'vue-router'
-import BarAssistantClient from '@/api/BarAssistantClient'
-import { unitHandler } from '@/composables/useUnits'
-import type { components } from '@/api/api'
+import { ref } from "vue";
+import { useRoute } from "vue-router";
+import BarAssistantClient from "@/api/BarAssistantClient";
+import DateFormatter from "@/components/DateFormatter.vue";
+import { unitHandler } from "@/composables/useUnits";
+import type { components } from "@/api/api";
 
-type MenuPublic = components["schemas"]["MenuPublic"]
+type MenuPublic = components["schemas"]["MenuPublic"];
 
-const route = useRoute()
-const host = window.location.host
-const protocol = window.location.protocol
-const menu = ref<MenuPublic>()
+const route = useRoute();
+const host = window.location.host;
+const protocol = window.location.protocol;
+const menu = ref<MenuPublic>();
 
 async function refreshMenu() {
     try {
-        const resp = (await BarAssistantClient.getPublicMenu(route.params.barId.toString()))?.data
-        menu.value = resp
+        const resp = (await BarAssistantClient.getPublicMenu(route.params.barId.toString()))?.data;
+        menu.value = resp;
     } catch (e) {
-        return
+        return;
     }
 }
 
-function publicUrl(cocktail: components["schemas"]["MenuPublic"]["categories"][0]["items"][0]) {
-    return `${protocol}//${host}/e/cocktail/${cocktail.public_id}/cocktail`
+function itemUrl(cocktail: components["schemas"]["MenuPublic"]["categories"][0]["items"][0]) {
+    if (menu.value?.bar.is_public && cocktail.type === "cocktail" && cocktail.slug) {
+        return `${protocol}//${host}/public/${menu.value.bar.slug}/cocktails/${cocktail.slug}`;
+    }
+    if (cocktail.public_id) {
+        return `${protocol}//${host}/e/cocktail/${cocktail.public_id}/cocktail`;
+    }
+    return '';
 }
 
-refreshMenu()
+refreshMenu();
 </script>
 
 <template>
     <div class="public-page-menu" v-if="menu">
+        <p v-if="menu.updated_at" class="public-page-menu__updated">
+            {{ $t("public-bar.last-updated") }}: <DateFormatter :date="menu.updated_at" format="long" />
+        </p>
         <div v-for="category in menu.categories" :key="category.name" class="public-page-menu__category">
             <h3>{{ category.name }}</h3>
             <div class="public-page-menu__category__cocktails">
                 <div v-for="item in category.items" :key="item.sort" class="block-container public-page-menu__cocktail">
-                    <div :class="{'public-page-menu__cocktail__image': item.type === 'cocktail', 'public-page-menu__ingredient__image': item.type === 'ingredient'}">
-                        <img v-if="item.image" :src="item.image" alt="">
-                        <img v-else src="/no-cocktail.jpg" alt="">
+                    <div
+                        :class="{
+                            'public-page-menu__cocktail__image': item.type === 'cocktail',
+                            'public-page-menu__ingredient__image': item.type === 'ingredient',
+                        }"
+                    >
+                        <img v-if="item.image" :src="item.image" alt="" />
+                        <img v-else src="/no-cocktail.jpg" alt="" />
                     </div>
                     <div class="public-page-menu__cocktail__info">
                         <h4>{{ item.name }}</h4>
                         <p>
                             {{ item.description }}
                         </p>
-                        <a v-if="item.public_id" :href="publicUrl(item)">View recipe</a>
+                        <a v-if="itemUrl(item) != ''" :href="itemUrl(item)">{{ $t("public-bar.view-recipe") }}</a>
                     </div>
                     <div v-if="item.price.price > 0" class="public-page-menu__cocktail__price">
                         {{ unitHandler.formatPrice(item.price.price, item.price.currency) }}
@@ -60,13 +75,22 @@ refreshMenu()
     gap: 1rem;
 }
 
+.public-page-menu__updated {
+    font-size: 0.85em;
+    color: var(--clr-gray-600);
+
+    .dark-theme & {
+        color: var(--clr-gray-400);
+    }
+}
+
 .public-page-menu__category h3 {
     font-size: 1em;
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--clr-gray-600);
     font-weight: var(--fw-bold);
 
     .dark-theme & {
-        color: rgba(255, 255, 255, 0.85);
+        color: var(--clr-gray-400);
     }
 }
 
@@ -149,19 +173,19 @@ refreshMenu()
         font-size: 1.25rem;
         font-weight: var(--fw-bold);
         font-family: var(--font-heading);
-        color: rgba(255, 255, 255, 0.95);
+        color: var(--clr-gray-800);
 
         .dark-theme & {
-            color: rgba(255, 255, 255, 0.95);
+            color: var(--clr-gray-200);
         }
     }
 
     p {
-        color: rgba(255, 255, 255, 0.7);
+        color: var(--clr-gray-700);
         font-size: 0.85em;
 
         .dark-theme & {
-            color: rgba(255, 255, 255, 0.7);
+            color: var(--clr-gray-300);
         }
     }
 }
