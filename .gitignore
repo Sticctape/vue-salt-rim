@@ -7,3 +7,6 @@ public/config.js
 spec.yml
 .pi/
 .eslintcache
+
+# Local Claude Code settings
+.claude/settings.local.json
