@@ -1,7 +1,5 @@
 <script setup lang="ts">
-const {
-    tag = 'div',
-} = defineProps<{
+const { tag = "div" } = defineProps<{
     tag?: string;
 }>();
 </script>
@@ -37,12 +35,12 @@ const {
 }
 
 :deep(.salt-rim-list__item__content p) {
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--clr-gray-600);
     font-size: 0.85em;
     line-height: 1.3;
 
     .dark-theme & {
-        color: rgba(255, 255, 255, 0.6);
+        color: var(--clr-gray-400);
     }
 }
 </style>

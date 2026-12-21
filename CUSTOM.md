@@ -1,120 +1,51 @@
-# Fork Customizations
+# Streeters fork notes
 
-This is a fork of [karlomikus/vue-salt-rim](https://github.com/karlomikus/vue-salt-rim), customized for self-hosting at `bar-api.streeter.cc`.
+This is a fork of [karlomikus/vue-salt-rim](https://github.com/karlomikus/vue-salt-rim).
 
-**Last synced with upstream:** v4.14.1 / develop @ `de350b19` (2026-03-17)
+**Tracks upstream:** v5.15.1, with no source changes.
 
----
+## How Streeters runs Salt Rim now
 
-## What's Different From Upstream
+- Production (`bar.streeter.cc`, Proxmox VM 100) runs the **upstream** image at the version matching
+  Bar Assistant (salt-rim 5.15.1 with Bar Assistant 6.17.1). It does not use an image built from this fork.
+- Branding comes from Bar Assistant data, not from code:
+  - **Header logo** = the bar's image. Salt Rim 5 shows the first image of the active bar in the header
+    (`SiteLogo.vue`, max 40 x 40 px). Bar 1 currently uses the white "The Streeters" wordmark (333 x 128 webp).
+    `streeters/bar-logo.png` (square SD badge, 512 px) is an alternative that fills the square slot better.
+    Change it in Salt Rim under **Bar settings > Edit bar > Images**, or by API: upload with `POST /api/images`,
+    then `PUT /api/bars/{id}` with `images: [<image id>]`.
+  - **Header title / subtitle** = the bar's name and subtitle ("Streeters Distillery").
+- `streeters/wordmark-white-h128.png` is the wide wordmark, kept here for any future header patch.
+- The full brand kit lives outside this repo (project files `brand/`).
 
-### Theming
-- **Dark mode only** — light mode toggle removed. The app always uses the dark purple palette.
-- **Custom background** — `public/bg.png` replaces the upstream default.
-- **Custom logo/favicon** — `public/favicon.png`, `public/logo-black.png`.
+## What changed in the v5 cleanup
 
-### Infrastructure
-- **Docker config** — `Dockerfile`, `docker/default.conf`, `docker/entrypoint.sh` are tuned for self-hosted deployment. Do not take upstream versions of these blindly.
+The fork used to be v4.14.1 plus a dark-only palette, a custom `SiteHeader.vue`, custom
+`public/bg.png`, `favicon.png` and `logo-black.png`, and a CI job that published
+`ghcr.io/sticctape/vue-salt-rim:prod`. None of that applies to v5, which has its own dark theme, so the
+tree was reset to upstream v5.15.1. The old state is commit `fc8d73ec` on `develop` history if anything
+needs to be looked up.
 
-### Runtime Config
-- **`public/config.js`** — gitignored (intentional). Contains hardcoded API/search URLs for production. Not committed. The template is `docker/config.js`.
+Fork-only differences now:
 
----
+| File | Why |
+| --- | --- |
+| `.github/workflows/build-dev-image.yml`, `build-image.yml` | Manual only (`workflow_dispatch`), GHCR only, no Docker Hub (the fork has no Docker Hub secrets). Upstream tags synced into the fork no longer publish images. |
+| `.gitignore` | Ignores `.claude/settings.local.json`. |
+| `streeters/` | Logo files used as Bar Assistant bar images. |
+| `CUSTOM.md` | This file. |
 
-## Files You Own — Always Take Yours in a Conflict
+## Syncing with upstream
 
-During any upstream merge, if these files conflict, **keep your version** for the theming properties:
+1. `git remote add upstream https://github.com/karlomikus/vue-salt-rim.git` (once)
+2. `git fetch upstream --tags`
+3. `git checkout -b sync-vX.Y.Z develop` then `git merge vX.Y.Z`
+4. Conflicts can only be in the files in the table above: keep the fork's version of those.
+5. Match the Salt Rim version to the Bar Assistant version upstream pairs it with (see the
+   Bar Assistant release notes) and update the image tag in the VM's compose file, not this repo.
 
-| File | What you changed |
-|---|---|
-| `src/assets/base.css` | CSS custom properties — entire dark color palette, shadow tokens |
-| `src/assets/main.css` | Global layout styles, toast fix |
-| `src/assets/blocks.css` | Block container styles |
-| `src/assets/buttons.css` | Button variants |
-| `src/assets/chips.css` | Chip/tag styles |
-| `src/assets/dialog.css` | Dialog overlay styles |
-| `src/assets/dropdown.css` | Dropdown styles |
-| `src/assets/forms.css` | Form input styles |
-| `src/assets/search.css` | Search UI styles |
-| `src/assets/table.css` | Table styles |
-| `src/assets/tags.css` | Tag styles |
-| `src/assets/typography.css` | Typography scale |
-| `src/components/Layout/SiteHeader.vue` | Custom navigation layout |
-| `public/bg.png` | Custom background image |
-| `public/favicon.png` | Custom favicon |
-| `public/logo-black.png` | Custom logo |
-| `Dockerfile` | Custom build/deploy config |
-| `docker/default.conf` | Custom nginx config |
-| `docker/entrypoint.sh` | Custom container startup |
+## If Streeters ever needs a code patch
 
-**Files to take upstream unconditionally** (no custom changes):
-- All `src/locales/messages/*.json` — always take upstream for new translation keys
-- `src/api/api.d.ts` — auto-generated from server OpenAPI spec, always take upstream
-- `src/api/BarAssistantClient.ts` — take upstream unless you've added custom endpoints
-
----
-
-## AI Support
-
-AI is **server-side** as of v4.14.0. Configure it in your Bar Assistant server environment, not here.
-
-The client reads `is_ai_enabled` from the server info response and shows/hides the AI generate button accordingly. No client-side config needed.
-
-Server env vars (set in your Bar Assistant server, not this repo):
-```
-AI_PROVIDER=openai          # or: anthropic, ollama, etc.
-AI_HOST=https://...         # API base URL
-AI_MODEL=gpt-4o             # model name
-AI_API_KEY=sk-...           # API key
-```
-
----
-
-## How to Sync With Upstream
-
-Run this whenever a new upstream version is tagged:
-
-```bash
-# 1. Fetch latest upstream
-git fetch upstream
-
-# 2. Create a sync branch off your develop
-git checkout develop
-git checkout -b upstream-sync-vX.X.X
-
-# 3. Merge the upstream production branch
-git merge upstream/master
-# (or upstream/develop for bleeding-edge pre-release)
-
-# 4. Resolve conflicts — for CSS/theming files, keep yours
-#    For locale JSON and api.d.ts, take upstream
-
-# 5. Verify the build passes
-npm install
-npm run build
-
-# 6. Merge back to develop
-git checkout develop
-git merge upstream-sync-vX.X.X
-```
-
-### Conflict Quick Reference
-
-| Conflict in... | Take... |
-|---|---|
-| `src/assets/*.css` | **Yours** (theming) |
-| `src/components/Layout/SiteHeader.vue` | **Yours** (custom nav) |
-| `docker/*`, `Dockerfile` | **Yours** (infra) |
-| `src/locales/messages/*.json` | **Upstream** (new keys) |
-| `src/api/api.d.ts` | **Upstream** (server spec) |
-| `package.json` | **Upstream** (take dep updates, check for removed features) |
-| Component `<script>` logic | **Upstream** (features) |
-| Component `<style scoped>` | **Case by case** — check if upstream changed theming or just added new styles |
-
----
-
-## Restore Points
-
-| Tag | Description |
-|---|---|
-| `backup/pre-upstream-sync-2026-03-17` | State before first upstream sync (your original customizations) |
+Keep it small and in its own commit, add the file to the table above, and run **Build unstable docker
+image** by hand. Then point the VM's compose file at `ghcr.io/sticctape/salt-rim:dev` instead of the
+upstream image.

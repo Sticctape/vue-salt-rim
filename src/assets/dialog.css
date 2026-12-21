@@ -3,7 +3,9 @@
     --dialog-padding: 1.5rem;
     inset: 0;
     position: fixed;
-    transition: opacity 250ms ease, backdrop-filter 250ms ease;
+    transition:
+        opacity 250ms ease,
+        backdrop-filter 250ms ease;
     z-index: var(--z-dialog);
 }
 
@@ -15,6 +17,8 @@
 }
 
 .dialog__container {
+    position: relative;
+    z-index: 1;
     height: 100%;
     outline: 0;
     overflow-x: hidden;
@@ -28,41 +32,30 @@
 .dialog-animation-enter-from,
 .dialog-animation-leave-to {
     opacity: 0;
-    backdrop-filter: blur(0)
-}
-
-.dialog__overlay {
-    background-color: rgba(0, 0, 0, 0.7);
-    position: fixed;
-    inset: 0;
-    pointer-events: auto;
-    backdrop-filter: blur(4px);
-}
-
-.dark-theme .dialog__overlay {
-    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(0);
 }
 
 .dialog__content {
     outline: none;
     pointer-events: auto;
     contain: layout;
-    background-color: rgba(30, 30, 40, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: var(--clr-gray-50);
+    border-top: 2px solid #fff;
     padding: var(--dialog-padding);
     margin: auto;
-    border-radius: 12px;
-    transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: var(--radius-3);
+    transition:
+        transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
     max-width: 600px;
     width: 100%;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(8px);
-    color: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow-elevation-high-dark);
 }
 
 .dark-theme .dialog__content {
-    background-color: rgba(30, 30, 40, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: var(--clr-gray-800);
+    border-bottom: 1px solid var(--clr-gray-900);
+    border-top: 1px solid var(--clr-gray-650);
 }
 
 .dialog-animation-enter-from .dialog__content,

@@ -5,3 +5,8 @@ public/config.js
 .vscode
 .zed
 spec.yml
+.pi/
+.eslintcache
+
+# Local Claude Code settings
+.claude/settings.local.json

@@ -1,7 +1,153 @@
+# 5.15.0
+## New
+- Added similar ingredients to the ingredient details page
+- Shelf shows a banner when a new datapack catalog release is available, with a "sync now" action for bar admins
+
+## Changes
+- Cocktail grid cards now show up to 3 tags and ingredients, with a "+ N more" chip for the rest
+- Hover styles are now only applied on devices with a hover-capable pointer, so touch devices no longer get stuck hover states
+
+## Fixes
+- Cocktail grid no longer crashes on corrupt image placeholders and falls back to a placeholder image when a cocktail image fails to load
+- Search pagination result counts use locale-aware number formatting
+
+# 5.14.0
+## New
+- Added an "any/all" match mode toggle to the taste descriptor filter, so you can require ingredients to have every selected taste
+
+## Fixes
+- Fixed dark mode styling for taste descriptor selector
+
+# 5.13.0
+## New
+- Added taste descriptor selection to the ingredient form
+- Added a taste descriptor filter to the ingredients page
+- AI-generated taste descriptors are now shown only when AI classification is enabled on the server
+
+# 5.12.0
+## New
+- Added visual style selection for AI-generated cocktail images
+- Added a cocktail gallery and shelf availability count to ingredient details
+- Added skeleton loading states for cocktail and ingredient lists and detail pages
+
+## Changes
+- Site search now uses separate tabs for cocktail and ingredient results
+- Cocktail and ingredient page actions are now available from the page header
+- Mobile page actions now use a hamburger menu with improved support for dropdown actions
+- Improved empty cocktail and ingredient search states with a quick filter reset action
+- Simplified print and copy actions on the shopping list
+- Clarified the default datapack synchronization confirmation
+
+## Fixes
+- Improved validation for password reset requests and member role updates
+
+# 5.11.0
+## New
+- Added mobile specific navigation
+- Added mobile specific floating action button for quick actions
+- Unmatched ingredients from shelf scan can be manually matched to ingredients in the bar
+- Filters now use drawer component
+
+## Changes
+- More than 4 cocktail ingredients are now hidden in cocktail grid view
+- Updated footer
+
+# 5.10.1
+## Fixes
+- Hide shelf scan if AI is not enabled in Bar Assistant API
+
+# 5.10.0
+## New
+- Added support for shelf scan
+- Added new public filters
+- Ingredient images can be generated with AI
+
+# 5.9.0
+## New
+- Added support for new scrape properties
+
+# 5.8.0
+## New
+- Show last updated timestamp in public menu
+- Support new origin_bar and author delimiter
+- Added search to calculators page
+
+# 5.7.0
+## New
+- Added support for ingredient reviews
+- Added suggest an recipe improvement action to cocktail details
+
+## Changes
+- Icicle chart is now the only view for ingredient hierarchy
+
+# 5.6.0
+## New
+- Added support for UK/US standard drink bar setting
+- Added support for menu permissions on Personal Access Token page
+
+# 5.5.0
+## New
+- Added ingredient facts to reflect design in cocktail details
+- Added quick search links to facts
+- Added more public cocktail filters
+
+# 5.4.0
+## New
+- Added support for member reviews
+- Added opengraph meta tags to public cocktail page
+- Added support for extra sort fields
+
+## Fixes
+- Fixed refinement filter input box sizing on mobile
+
+# 5.3.0
+## New
+- Added support for cocktail year filtering
+
+## Fixes
+- Fixed profile delete not working
+
+# 5.2.0
+## New
+- Added support for half star ratings
+
+## Fixes
+- Fixed unable to leave bar
+- Fixed missing dialog close when joining bar
+- Fixed author refinement not working on cocktails page
+
+# 5.1.0
+## New
+- Added support for author filtering
+- Added support for user favorites filtering
+
+## Fixes
+- Fixed refinement clearing not working
+
+# 5.0.0
+## New
+- Moved from Node runtime to Bun
+- Added support for Bar Assistant v6.0
+    - Removed user shelf actions
+- Updated menu
+    - Added menu category sorting
+    - Added menu category hide/show action
+    - Added hide when not in bar shelf option to menu category item
+- Updated shelf
+    - Added ingredient statistics widget
+    - Added user taste profile widget
+    - Rearranged shelf layout
+- Added quick facts to cocktail details
+- Added ingredient part amount editing for complex ingredients
+- Added about page to settings
+- Grouped settings by bar/general settings
+
 # 4.15.0
 ## New
-- Env variables `ANALYTICS_DOMAIN` no longer used
-    - Moved to `ANALYTICS_HOST`
+- Env variables `ANALYTICS_HOST` no longer used
+    - Moved to `ANALYTICS_DOMAIN`
+- Added support for ai cocktail image generation
+- Added /api to PWA fallback deny list
 
 # 4.14.1
 ## Fixes

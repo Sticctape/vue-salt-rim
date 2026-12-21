@@ -8,82 +8,111 @@
                 <div v-if="cocktail.in_bar_shelf" class="cocktail-badge" :title="$t('in_bar_shelf')">
                     <IconBarShelf></IconBarShelf>
                 </div>
-                <div v-if="cocktail.in_shelf" class="cocktail-badge" :title="$t('in_your_shelf')">
-                    <IconUserShelf></IconUserShelf>
-                </div>
                 <div v-if="cocktail.public_id" class="cocktail-badge" :title="$t('is_public')">
                     <IconPublicLink></IconPublicLink>
                 </div>
             </div>
-            <img class="cocktail-grid-item__graphic__image" :data-img-src="mainCocktailImageUrl" :src="placeholderImage" alt="Main image of the cocktail">
+            <img
+                class="cocktail-grid-item__graphic__image"
+                :data-img-src="mainCocktailImageUrl"
+                :src="placeholderImage"
+                :alt="cocktail.name"
+                @error="onImageError"
+            />
         </div>
         <div class="block-container cocktail-grid-item__content">
             <h2 class="cocktail-grid-item__title sr-grid-title">{{ cocktail.name }}</h2>
             <div class="cocktail-grid-item__rating" v-if="cocktail.rating">
-                <CocktailRating :user-rating="cocktail.rating.user ?? undefined" :average-rating="cocktail.rating.average" />
+                <CocktailRating :user-rating="cocktail.rating.user" :average-rating="cocktail.rating.average" />
             </div>
-            <p v-if="shortIngredients.length > 0" class="cocktail-grid-item__ingredients">{{ shortIngredients.join(', ') }}</p>
+            <p v-if="shortIngredients.length > 0" class="cocktail-grid-item__ingredients">{{ shortIngredients.join(", ") }}</p>
             <ul class="cocktail-tags" v-if="cocktail.tags && cocktail.tags.length > 0">
                 <li v-for="tag in cocktail.tags.slice(0, maxTags)" :key="tag.id" class="chip">{{ tag.name }}</li>
-                <li v-if="cocktail.tags.length - maxTags > 0" class="chip" style="opacity: 0.6;">+ {{ cocktail.tags.length - maxTags }} more</li>
+                <li v-if="cocktail.tags.length - maxTags > 0" class="chip" style="opacity: 0.6">{{ $t("n-more", { n: cocktail.tags.length - maxTags }) }}</li>
             </ul>
         </div>
     </RouterLink>
 </template>
 
 <script setup lang="ts">
-import BarAssistantClient from '@/api/BarAssistantClient';
-import { thumbHashToDataURL } from 'thumbhash'
-import CocktailRating from './CocktailRating.vue'
-import IconFavorite from '../Icons/IconFavorite.vue';
-import IconBarShelf from '../Icons/IconBarShelf.vue';
-import IconUserShelf from '../Icons/IconUserShelf.vue';
-import IconPublicLink from '../Icons/IconPublicLink.vue';
-import type { components } from '@/api/api';
-import { computed, onMounted, useTemplateRef, type ComponentPublicInstance } from 'vue';
+import BarAssistantClient from "@/api/BarAssistantClient";
+import { thumbHashToDataURL } from "thumbhash";
+import { useI18n } from "vue-i18n";
+import CocktailRating from "./CocktailRating.vue";
+import IconFavorite from "../Icons/IconFavorite.vue";
+import IconBarShelf from "../Icons/IconBarShelf.vue";
+import IconPublicLink from "../Icons/IconPublicLink.vue";
+import type { components } from "@/api/api";
+import { computed, onMounted, useTemplateRef, type ComponentPublicInstance } from "vue";
 
-type Cocktail = components['schemas']['Cocktail']
+type Cocktail = components["schemas"]["Cocktail"];
 
 const props = defineProps<{
-    cocktail: Cocktail,
-    observer: IntersectionObserver,
-}>()
-const maxTags = 4
-const el = useTemplateRef<ComponentPublicInstance>('observeElement')
+    cocktail: Cocktail;
+    observer: IntersectionObserver;
+}>();
+const maxTags = 3;
+const maxIngredients = 3;
+const el = useTemplateRef<ComponentPublicInstance>("observeElement");
+const { t } = useI18n();
 
 const mainImage = computed(() => {
-    const images = props.cocktail.images ?? []
+    const images = props.cocktail.images ?? [];
 
-    return images.sort((a, b) => a.sort - b.sort)[0]
-})
+    // Copy before sort: mutating the prop's array reorders parent-owned state
+    return [...images].sort((a, b) => a.sort - b.sort)[0];
+});
 
 const placeholderImage = computed(() => {
     if (mainImage.value && mainImage.value.placeholder_hash) {
-        return thumbHashToDataURL(
-            Uint8Array.from(atob(mainImage.value.placeholder_hash), c => c.charCodeAt(0))
-        )
+        try {
+            return thumbHashToDataURL(Uint8Array.from(atob(mainImage.value.placeholder_hash), (c) => c.charCodeAt(0)));
+        } catch {
+            // Corrupt hash from an import must not crash the grid render
+        }
     }
 
-    return ''
-})
+    // Never bind an empty src: it resolves to the current page URL and fires
+    // a bogus request per card. The real swap happens via data-img-src.
+    return "/no-cocktail.jpg";
+});
+
+function onImageError(e: Event) {
+    const img = e.target as HTMLImageElement;
+
+    // Deleted file or dead thumb URL: fall back once, never loop
+    if (img.dataset.errorFallback) {
+        return;
+    }
+    img.dataset.errorFallback = "1";
+    img.src = "/no-cocktail.jpg";
+}
 
 const mainCocktailImageUrl = computed(() => {
     if (mainImage.value) {
-        return BarAssistantClient.getImageThumbUrl(mainImage.value.id)
+        return BarAssistantClient.getImageThumbUrl(mainImage.value.id);
     }
 
-    return '/no-cocktail.jpg'
-})
+    return "/no-cocktail.jpg";
+});
 
 const shortIngredients = computed(() => {
-    return props.cocktail.ingredients?.map(i => i.ingredient.name) ?? []
-})
+    // Guard against a missing ingredient relation (e.g. deleted ingredient):
+    // an unguarded i.ingredient.name crashes the whole grid render.
+    const ingredients = (props.cocktail.ingredients?.map((i) => i.ingredient?.name).filter((name): name is string => Boolean(name)) ?? []);
+
+    if (ingredients.length <= maxIngredients) {
+        return ingredients;
+    }
+
+    return [...ingredients.slice(0, maxIngredients), t("n-more", { n: ingredients.length - maxIngredients })];
+});
 
 onMounted(() => {
     if (el.value) {
-        props.observer.observe(el.value.$el)
+        props.observer.observe(el.value.$el);
     }
-})
+});
 </script>
 <style scoped>
 .cocktail-grid-item {
@@ -110,7 +139,6 @@ onMounted(() => {
 }
 
 .cocktail-grid-item__content {
-    background: rgba(40, 40, 40, 1);
     padding: 1.5rem;
     border-radius: var(--radius-3);
     margin-top: -2.25rem;
@@ -125,9 +153,8 @@ onMounted(() => {
 }
 
 .cocktail-grid-item__ingredients {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--_clr-content);
     font-size: 0.85rem;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .cocktail-grid-item__graphic {
@@ -161,7 +188,7 @@ onMounted(() => {
 }
 
 .cocktail-badge {
-    background-color: rgba(0, 0, 0, .5);
+    background-color: rgba(0, 0, 0, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -171,7 +198,7 @@ onMounted(() => {
 }
 
 .cocktail-badge svg {
-    fill: rgba(255, 255, 255, .9);
+    fill: rgba(255, 255, 255, 0.9);
     width: 16px;
     height: 16px;
 }
@@ -179,6 +206,11 @@ onMounted(() => {
 @media (max-width: 545px) {
     .cocktail-grid-item {
         --_image-size: 250px;
+    }
+
+    /* 140px cards: the default grid-title size makes short words snap mid-word */
+    .cocktail-grid-item__title {
+        font-size: 1em;
     }
 
     .cocktail-grid-item__content {
