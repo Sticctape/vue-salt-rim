@@ -10,8 +10,9 @@ This is a fork of [karlomikus/vue-salt-rim](https://github.com/karlomikus/vue-sa
   Bar Assistant (salt-rim 5.15.1 with Bar Assistant 6.17.1). It does not use an image built from this fork.
 - Branding comes from Bar Assistant data, not from code:
   - **Header logo** = the bar's image. Salt Rim 5 shows the first image of the active bar in the header
-    (`SiteLogo.vue`, max 40 x 40 px). The file is `streeters/bar-logo.png` (square SD badge, 512 px).
-    Set it in Salt Rim under **Bar settings > Edit bar > Images**, or by API: upload with `POST /api/images`,
+    (`SiteLogo.vue`, max 40 x 40 px). Bar 1 currently uses the white "The Streeters" wordmark (333 x 128 webp).
+    `streeters/bar-logo.png` (square SD badge, 512 px) is an alternative that fills the square slot better.
+    Change it in Salt Rim under **Bar settings > Edit bar > Images**, or by API: upload with `POST /api/images`,
     then `PUT /api/bars/{id}` with `images: [<image id>]`.
   - **Header title / subtitle** = the bar's name and subtitle ("Streeters Distillery").
 - `streeters/wordmark-white-h128.png` is the wide wordmark, kept here for any future header patch.
